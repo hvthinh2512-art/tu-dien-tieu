@@ -8,6 +8,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a9ff0'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiếng Tiều">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
 <style>
@@ -182,6 +188,13 @@ details.help code{background:#fff;border-radius:6px;padding:1px 6px}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;z-index:40;font-size:.9rem;max-width:calc(100% - 32px)}
 .loading{color:var(--muted);padding:40px 0;text-align:center}
+.install{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);background:var(--primary-soft);color:var(--ink);font-size:.9rem}
+.install img{width:44px;height:44px;border-radius:12px;flex:none}
+.install .t{flex:1;min-width:0}
+.install b{display:block}
+.install .x{border:0;background:none;color:var(--muted);padding:6px;display:flex}
+.install .x .ico{width:18px;height:18px}
+.ios-steps{margin:6px 0 0;padding-left:18px;font-size:.86rem;color:#3a4456}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -325,7 +338,7 @@ function viewTra(params){
   const run=()=>{
     const s=q.value.trim(), box=$("res");
     $("qx").hidden=!s;
-    if(!s){ box.innerHTML=`<div class="hint"><span>Ví dụ: <b>肉</b>, <b>Bhah4</b>, <b>Báh</b>, <b>thịt</b></span>
+    if(!s){ box.innerHTML=installHtml()+`<div class="hint"><span>Ví dụ: <b>肉</b>, <b>Bhah4</b>, <b>Báh</b>, <b>thịt</b></span>
       <span>Gõ có dấu để tìm đúng chữ (gõ <b>chán</b> sẽ không ra <b>chặn</b>). Gõ không dấu để tìm rộng hơn.</span></div>`; return; }
     const res=search(s);
     if(!res.length){ box.innerHTML=`<div class="empty"><div class="han">無</div><b>Không tìm thấy “${esc(s)}”</b><span>Thử gõ cách khác, bỏ dấu, hoặc tra bằng chữ Hán.</span></div>`; return; }
@@ -603,6 +616,29 @@ function adminPanel(){
     finally{ $("prog").hidden=true; }
   }
 }
+
+// ---------- thêm vào màn hình chính ----------
+let installEvt=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isMobile=matchMedia("(max-width:900px)").matches||/android|iphone|ipad/i.test(navigator.userAgent);
+const hideKey="tdt_install_hidden";
+const installHidden=()=>{ try{ return localStorage.getItem(hideKey)==="1"; }catch{ return false; } };
+function installHtml(){
+  if(standalone()||installHidden()||!isMobile||!(installEvt||isIOS)) return "";
+  const body = installEvt
+    ? `<b>Thêm vào màn hình chính</b>Mở từ điển nhanh như một ứng dụng.`
+    : `<b>Thêm vào màn hình chính</b><ol class="ios-steps"><li>Bấm nút <b style="display:inline">Chia sẻ</b> (ô vuông có mũi tên lên) trong Safari.</li><li>Chọn <b style="display:inline">Thêm vào MH chính</b>, rồi bấm <b style="display:inline">Thêm</b>.</li></ol>`;
+  return `<div class="install" id="inst"><img src="icon-192.png" alt=""><div class="t">${body}</div>
+    ${installEvt?`<button class="btn primary" id="instGo" type="button">Cài</button>`:""}<button class="x" id="instX" type="button" aria-label="Ẩn">${ico("x")}</button></div>`;
+}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#instX")){ try{ localStorage.setItem(hideKey,"1"); }catch{} $("inst")?.remove(); }
+  if(e.target.closest("#instGo")&&installEvt){ installEvt.prompt(); const r=await installEvt.userChoice.catch(()=>null); installEvt=null; $("inst")?.remove(); if(r&&r.outcome==="accepted") toast("Đã thêm vào màn hình chính"); }
+});
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; if(!location.hash.slice(1).split("?")[0]&&!$("inst")&&!$("q")?.value) $("res")?.insertAdjacentHTML("afterbegin",installHtml()); });
+window.addEventListener("appinstalled",()=>{ installEvt=null; $("inst")?.remove(); });
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 // ---------- router ----------
 const NAV=[["search","#","Tra cứu"],["tieu","#am-tieu","Âm Tiều"],["viet","#am-viet","Âm Việt"],["tag","#tu-loai","Từ loại"],["lock","#quan-tri","Quản trị"]];
