@@ -6,10 +6,14 @@ Toàn bộ dữ liệu nằm trong file **`tu-dien.xlsx`**. Website đọc thẳ
 
 ## Cập nhật từ điển
 
-1. Sửa file Excel trên máy, hoặc bấm **Xuất Excel** trên trang biên soạn ở claude.ai.
-2. Đổi tên file thành đúng `tu-dien.xlsx`.
-3. Trên GitHub, mở kho này, bấm **Add file → Upload files**, kéo file vào rồi bấm **Commit changes**.
-4. Đợi khoảng 1–2 phút, rồi tải lại website.
+**Cách nhanh (ngay trên website):** mở trang **Cập nhật dữ liệu** (biểu tượng mũi tên lên), chọn file Excel, xem trước rồi bấm **Đăng lên website**. Lần đầu cần dán một mã truy cập GitHub; cách tạo mã có hướng dẫn ngay trên trang đó.
+
+- *Thêm vào dữ liệu hiện có*: chỉ thêm từ mới, bỏ qua từ đã có (trùng chữ Hán + phiên âm + nghĩa 1).
+- *Thay toàn bộ bằng file này*: dùng khi file là bản đầy đủ nhất, kể cả các chỗ đã sửa.
+
+**Cách thủ công:** đổi tên file thành đúng `tu-dien.xlsx`, vào kho này bấm **Add file → Upload files**, kéo file vào rồi bấm **Commit changes**.
+
+Website hiện dữ liệu mới sau khoảng 1–2 phút (bấm Ctrl + F5 nếu chưa thấy).
 
 ## Cấu trúc cột trong file Excel
 

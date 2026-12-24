@@ -225,6 +225,54 @@ mark.hw{background:transparent;color:var(--primary-deep);font-weight:700;padding
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a{background:var(--primary-soft);color:var(--primary-deep);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.88rem}
 
+/* nhap file */
+.card{border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.step-h{display:flex;gap:12px;align-items:center}
+.drop{border:2px dashed #cfe0f1;border-radius:var(--r);padding:28px 16px;text-align:center;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--muted);transition:background .15s,border-color .15s}
+.drop.over,.drop:hover{border-color:var(--primary);background:var(--primary-soft)}
+.drop b{color:var(--ink);font-size:1rem}
+.drop .ico{width:34px;height:34px;color:var(--primary);margin-bottom:4px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--surface);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat span{font-size:.8rem;color:var(--muted)}
+.stat.good{background:var(--green-soft)}
+.modes{display:grid;gap:10px}
+@media (min-width:700px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mode{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.mode:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.mode input{margin-top:4px;accent-color:var(--primary)}
+.mode b{display:block}
+.mode small{color:var(--muted);font-size:.84rem}
+.msg{border-radius:14px;padding:12px 14px;font-size:.92rem}
+.msg.warn{background:var(--orange-soft);color:#7a4b00}
+.msg.ok{background:var(--green-soft);color:#1d6b43}
+.msg.err{background:#fde8e8;color:#a32020}
+.msg a{text-decoration:underline;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.fld input[type=password],.fld input[type=text]{border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:.95rem;color:var(--ink);background:#fff;outline:none}
+.fld input:focus{border-color:var(--primary)}
+.check{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--muted);cursor:pointer}
+details.help{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:.9rem}
+details.help summary{cursor:pointer;font-weight:600;color:var(--primary-deep)}
+details.help ol{padding-left:20px;margin:10px 0 0;display:flex;flex-direction:column;gap:4px}
+details.help code{background:#fff;border-radius:6px;padding:1px 6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn:disabled{opacity:.5;cursor:default}
+.mini{display:flex;flex-direction:column;gap:6px}
+.mini .it{display:flex;gap:12px;align-items:baseline;padding:9px 12px;background:var(--surface);border-radius:12px;font-size:.9rem;min-width:0}
+.mini .it .h{font-family:var(--f-han);font-size:1.12rem;font-weight:700;flex:none}
+.mini .it .v{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.prog{height:6px;background:var(--surface);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:40%;background:var(--primary);border-radius:3px;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.mtop .upd{margin-left:auto;width:42px;height:42px;border-radius:14px;background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+.mtop .upd .ico{width:20px;height:20px}
+.side .sep{height:1px;background:var(--line);margin:10px 14px}
+.updcard{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);background:var(--surface);color:var(--muted);font-size:.92rem}
+.updcard .ico{color:var(--primary)}
+.updcard b{color:var(--ink);display:block}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;z-index:40;font-size:.9rem;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
 @media (min-width:900px){.toast{bottom:28px}}
 .status{background:var(--orange-soft);color:#7a4b00;border-radius:var(--r);padding:14px 16px}
@@ -241,7 +289,8 @@ mark.hw{background:transparent;color:var(--primary-deep);font-weight:700;padding
 </aside>
 
 <div class="app">
-  <header class="mtop"><div class="logo">潮</div><div><div class="name">Từ điển Tiếng Tiều</div><div class="sub" data-count>Đang tải…</div></div></header>
+  <header class="mtop"><div class="logo">潮</div><div><div class="name">Từ điển Tiếng Tiều</div><div class="sub" data-count>Đang tải…</div></div>
+    <a class="upd" href="#nhap" aria-label="Cập nhật dữ liệu" title="Cập nhật dữ liệu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></a></header>
   <main><div class="view" id="view"><div class="loading">Đang tải từ điển…</div></div></main>
 </div>
 
@@ -276,7 +325,9 @@ const ICON = {
   shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
   right:'<path d="M9 6l6 6-6 6"/>',
   sliders:'<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/>',
-  x:'<path d="M6 6l12 12M18 6 6 18"/>'
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  download:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'
 };
 const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const $ = id => document.getElementById(id);
@@ -321,9 +372,9 @@ function parseWorkbook(wb){
 }
 
 // ---------- data model: one "word" = same chữ Hán + phiên âm, holding one or more senses ----------
-let words=[], byKey=new Map(), posCount=new Map();
+let words=[], byKey=new Map(), posCount=new Map(), allEntries=[];
 function build(entries){
-  words=[]; byKey=new Map(); posCount=new Map();
+  allEntries=entries; words=[]; byKey=new Map(); posCount=new Map();
   entries.forEach((e,i)=>{
     const key=(e.han||"")+"|"+(e.py||"").replace(/\s+/g," ");
     let w=byKey.get(key);
@@ -406,7 +457,8 @@ function viewHome(){
     <section class="sec"><div class="sec-head"><h2 class="h2">Lướt nhanh</h2><a class="more-link" href="#luot">Xem tất cả ${ico("right")}</a></div>
       <div class="hscroll">${homeRandom.map(cardHtml).join("")}</div></section>
     <section class="sec"><div class="sec-head"><h2 class="h2">Mới bổ sung</h2><a class="more-link" href="#muc-luc">Mục lục ${ico("right")}</a></div>
-      <div class="rows cols">${recent.map(rowHtml).join("")}</div></section>`;
+      <div class="rows cols">${recent.map(rowHtml).join("")}</div></section>
+    <a class="updcard" href="#nhap">${ico("upload")}<div><b>Cập nhật dữ liệu từ điển</b>Nhập file Excel mới để bổ sung từ</div></a>`;
   $("homeSearch").onsubmit=e=>{ e.preventDefault(); const q=$("hq").value.trim(); location.hash="#tra"+(q?"?q="+encodeURIComponent(q):""); };
 }
 
@@ -524,13 +576,166 @@ function viewWord(han,py){
   $("cp").onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href); toast("Đã chép link"); }catch{ toast(location.href); } };
 }
 
+// ---------- nhập file & đăng lên GitHub ----------
+const REPO = (()=>{ const m=location.hostname.match(/^([^.]+)\.github\.io$/i); const seg=location.pathname.split("/").filter(Boolean)[0];
+  return {owner:m?m[1]:"hvthinh2512-art", repo:(m&&seg)?seg:"tu-dien-tieu", branch:"main"}; })();
+const TOKEN_KEY="tdt_github_token";
+const store={ get(){ try{ return localStorage.getItem(TOKEN_KEY)||""; }catch{ return ""; } },
+  set(v){ try{ v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY); }catch{} } };
+const entryKey = e => [clean(e.han), foldPy(e.py), fold(e.vi1).trim()].join("|");
+function workbookBytes(rows){
+  const ws=XLSX.utils.aoa_to_sheet([FIELDS.map(f=>f[1]),...rows.map(e=>KEYS.map(k=>e[k]||""))]);
+  ws["!cols"]=FIELDS.map(([k])=>({wch:["exTc","exBoi","exVi","exZh","note"].includes(k)?40:16}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Tu dien");
+  return new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true}));
+}
+function saveFile(name,bytes){
+  const url=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function toB64(bytes){ let s=""; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(s); }
+async function pushToGitHub(token,bytes,message){
+  const api=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${DATA_FILE}`;
+  const H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  const fail=async r=>{ const j=await r.json().catch(()=>({}));
+    if(r.status===401) return new Error("Mã truy cập sai hoặc đã hết hạn. Hãy tạo mã mới.");
+    if(r.status===403||r.status===404) return new Error(`Mã này không có quyền ghi vào kho ${REPO.owner}/${REPO.repo}. Kiểm tra lại mục Repository access và quyền Contents: Read and write.`);
+    return new Error("GitHub báo lỗi "+r.status+(j.message?": "+j.message:"")); };
+  for(let attempt=0;attempt<2;attempt++){
+    const g=await fetch(api+"?ref="+REPO.branch+"&t="+Date.now(),{headers:H,cache:"no-store"});
+    let sha; if(g.ok) sha=(await g.json()).sha; else if(g.status!==404) throw await fail(g);
+    const p=await fetch(api,{method:"PUT",headers:H,body:JSON.stringify({message,content:toB64(bytes),branch:REPO.branch,...(sha?{sha}:{})})});
+    if(p.ok) return (await p.json()).commit;
+    if(p.status===409 && attempt===0) continue;
+    throw await fail(p);
+  }
+}
+
+let imp=null; // {name, rows, skipped, buf, isXlsx}
+function viewNhap(){
+  const saved=store.get();
+  V.innerHTML=`
+    <div><h1 class="h1">Cập nhật dữ liệu</h1><div class="muted">Chọn file Excel, xem trước, rồi đăng lên website. Hiện có ${allEntries.length} dòng, ${words.length} từ.</div></div>
+    <section class="card">
+      <div class="step-h"><span class="num">1</span><h2 class="h2">Chọn file</h2></div>
+      <label class="drop" id="drop" for="file">${ico("upload")}<b>Chọn file Excel hoặc kéo thả vào đây</b>
+        <span>.xlsx, .xls hoặc .csv, có cùng dòng tiêu đề như file gốc</span>
+        <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label>
+      <div class="btns"><button class="btn" id="dlCur" type="button">${ico("download")}Tải dữ liệu hiện tại</button>
+        <button class="btn" id="dlTpl" type="button">${ico("download")}Tải file mẫu trống</button></div>
+    </section>
+    <section class="card" id="s2" hidden>
+      <div class="step-h"><span class="num">2</span><h2 class="h2">Xem trước</h2></div>
+      <div class="muted" id="fname"></div>
+      <div class="stats" id="stats"></div>
+      <div class="modes">
+        <label class="mode"><input type="radio" name="mode" value="add" checked><div><b>Thêm vào dữ liệu hiện có</b><small>Chỉ thêm các từ mới, bỏ qua từ đã có (trùng chữ Hán, phiên âm và nghĩa 1).</small></div></label>
+        <label class="mode"><input type="radio" name="mode" value="replace"><div><b>Thay toàn bộ bằng file này</b><small>Dùng khi file này là bản đầy đủ nhất, kể cả những chỗ bạn đã sửa.</small></div></label>
+      </div>
+      <div id="summary"></div>
+      <div id="newList"></div>
+    </section>
+    <section class="card" id="s3" hidden>
+      <div class="step-h"><span class="num">3</span><h2 class="h2">Đăng lên website</h2></div>
+      <label class="fld">Mã truy cập GitHub (chỉ chủ từ điển có)
+        <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off" value="${esc(saved)}"></label>
+      <label class="check"><input type="checkbox" id="remember" ${saved?"checked":""}> Ghi nhớ mã trên máy này</label>
+      <details class="help"><summary>Cách tạo mã truy cập (làm một lần)</summary>
+        <ol>
+          <li>Đăng nhập GitHub, mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--primary-deep);text-decoration:underline">github.com/settings/personal-access-tokens/new</a></li>
+          <li><b>Token name</b>: <code>Cap nhat tu dien</code>. <b>Expiration</b>: chọn thời hạn, ví dụ 1 năm.</li>
+          <li><b>Repository access</b>: chọn <i>Only select repositories</i>, rồi chọn <code>${esc(REPO.repo)}</code>.</li>
+          <li><b>Permissions → Repository permissions → Contents</b>: chọn <i>Read and write</i>.</li>
+          <li>Bấm <b>Generate token</b>, chép mã (bắt đầu bằng <code>github_pat_</code>) và dán vào ô trên.</li>
+        </ol>
+        <p style="margin:10px 0 0">Mã này chỉ ghi được vào kho từ điển. Đừng gửi mã cho người khác. Trên máy dùng chung, bỏ chọn "Ghi nhớ".</p>
+      </details>
+      <div class="btns"><button class="btn primary" id="pub" type="button">${ico("upload")}Đăng lên website</button>
+        <button class="btn" id="dlNew" type="button">${ico("download")}Chỉ tải file về máy</button></div>
+      <div class="prog" id="prog" hidden><i></i></div>
+      <div id="pubMsg"></div>
+    </section>`;
+  const drop=$("drop");
+  ["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over");}));
+  ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over");}));
+  drop.addEventListener("drop",e=>handle(e.dataTransfer.files[0]));
+  $("file").onchange=e=>handle(e.target.files[0]);
+  $("dlCur").onclick=()=>saveFile(DATA_FILE,workbookBytes(allEntries));
+  $("dlTpl").onclick=()=>saveFile("mau-tu-dien-tieu.xlsx",workbookBytes([]));
+  document.querySelectorAll('input[name="mode"]').forEach(r=>r.onchange=plan);
+  $("dlNew").onclick=()=>{ const p=plan(); if(p) saveFile(DATA_FILE,p.bytes); };
+  $("pub").onclick=publish;
+  if(imp) showPreview();
+
+  async function handle(f){
+    if(!f) return;
+    try{
+      const buf=await f.arrayBuffer();
+      const rows=parseWorkbook(XLSX.read(buf,{type:"array"}));
+      imp={name:f.name,rows,buf,isXlsx:/\.xlsx$/i.test(f.name)};
+      showPreview();
+    }catch(err){ toast("Không đọc được file: "+(err.message||err)); }
+  }
+  function showPreview(){
+    $("s2").hidden=false; $("s3").hidden=false; $("pubMsg").innerHTML="";
+    $("fname").textContent="File: "+imp.name;
+    plan();
+    $("s2").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function plan(){
+    if(!imp) return null;
+    const have=new Set(allEntries.map(entryKey)), seen=new Set();
+    const fresh=[]; let dup=0;
+    for(const r of imp.rows){ const k=entryKey(r); if(have.has(k)||seen.has(k)){dup++;} else fresh.push(r); seen.add(k); }
+    const mode=document.querySelector('input[name="mode"]:checked').value;
+    const fileKeys=new Set(imp.rows.map(entryKey));
+    const lost=allEntries.filter(e=>!fileKeys.has(entryKey(e)));
+    $("stats").innerHTML=`<div class="stat"><b>${imp.rows.length}</b><span>dòng trong file</span></div>
+      <div class="stat good"><b>${fresh.length}</b><span>từ mới</span></div>
+      <div class="stat"><b>${dup}</b><span>đã có sẵn</span></div>
+      <div class="stat"><b>${mode==="add"?allEntries.length+fresh.length:imp.rows.length}</b><span>dòng sau khi cập nhật</span></div>`;
+    let result, bytes;
+    if(mode==="add"){ result=allEntries.concat(fresh); bytes=fresh.length?workbookBytes(result):null; }
+    else { result=imp.rows; bytes=imp.isXlsx?new Uint8Array(imp.buf):workbookBytes(result); }
+    const sm=$("summary");
+    if(mode==="add") sm.innerHTML = fresh.length ? `<div class="msg ok">Sẽ thêm <b>${fresh.length}</b> dòng mới vào cuối dữ liệu.</div>`
+      : `<div class="msg warn">File này không có từ nào mới. Nếu bạn đã sửa nội dung các từ cũ, hãy chọn <b>Thay toàn bộ bằng file này</b>.</div>`;
+    else sm.innerHTML = lost.length ? `<div class="msg warn"><b>${lost.length}</b> dòng đang có trên website không có trong file này và sẽ bị mất, ví dụ: ${lost.slice(0,5).map(e=>esc(e.han||e.py)).join(", ")}${lost.length>5?"…":""}</div>`
+      : `<div class="msg ok">File này chứa đủ mọi dòng hiện có, thêm ${fresh.length} dòng mới.</div>`;
+    $("newList").innerHTML = fresh.length ? `<div class="sec"><h2 class="h2" style="font-size:.95rem;color:var(--muted)">Từ mới${fresh.length>12?` (12 / ${fresh.length})`:""}</h2>
+      <div class="mini">${fresh.slice(0,12).map(e=>`<div class="it"><span class="h">${esc(e.han||"—")}</span><span>${pyHtml(e.py)}</span><span class="v">${esc(e.vi1)}</span></div>`).join("")}</div></div>` : "";
+    $("pub").disabled=!bytes; $("dlNew").disabled=!bytes;
+    return bytes?{bytes,result,fresh,mode,lost}:null;
+  }
+  async function publish(){
+    const p=plan(); if(!p) return;
+    const token=$("tok").value.trim(), msg=$("pubMsg");
+    if(!token){ msg.innerHTML=`<div class="msg err">Hãy dán mã truy cập GitHub vào ô trên. Xem hướng dẫn tạo mã ngay bên dưới ô.</div>`; $("tok").focus(); return; }
+    store.set($("remember").checked?token:"");
+    $("pub").disabled=true; $("prog").hidden=false; msg.innerHTML="";
+    const text = p.mode==="add" ? `Thêm ${p.fresh.length} từ (${imp.name})` : `Thay dữ liệu từ điển bằng ${imp.name}`;
+    try{
+      const commit=await pushToGitHub(token,p.bytes,text);
+      build(p.result); homeRandom=null; feedOrder=null; feedShown=24;
+      document.querySelectorAll("[data-count]").forEach(el=>el.textContent=words.length.toLocaleString("vi-VN")+" từ");
+      msg.innerHTML=`<div class="msg ok"><b>Đã đăng.</b> Website sẽ hiện dữ liệu mới cho mọi người sau khoảng 1–2 phút. Máy này đã thấy dữ liệu mới ngay.${commit?.html_url?` <a href="${esc(commit.html_url)}" target="_blank" rel="noopener">Xem trên GitHub</a>`:""}</div>`;
+      imp=null; $("s2").hidden=true; $("file").value="";
+    }catch(err){
+      msg.innerHTML=`<div class="msg err">Chưa đăng được. ${esc(err.message||"Kiểm tra kết nối mạng rồi thử lại.")}</div>`;
+      $("pub").disabled=false;
+    }finally{ $("prog").hidden=true; }
+  }
+}
+
 // ---------- router ----------
 const NAV=[["home","#","Trang chủ"],["search","#tra","Tra từ"],["list","#muc-luc","Mục lục"],["cards","#luot","Lướt từ"]];
 let navDepth=0;
 function goBack(){ if(navDepth>0) history.back(); else location.hash="#"; }
 function drawNav(active){
   const html=(cls)=>NAV.map(([i,h,l])=>`<a class="${cls}${active===h?" on":""}" href="${h}">${ico(i)}<span>${l}</span></a>`).join("");
-  $("tabbar").innerHTML=html("tab"); $("sideNav").innerHTML=html("");
+  $("tabbar").innerHTML=html("tab");
+  $("sideNav").innerHTML=html("")+`<div class="sep"></div><a class="${active==="#nhap"?"on":""}" href="#nhap">${ico("upload")}<span>Cập nhật dữ liệu</span></a>`;
 }
 const scrollMem=new Map(); let curHash=null;
 function render(resetScroll=true){
@@ -541,6 +746,7 @@ function render(resetScroll=true){
   else if(path==="tra"){ active="#tra"; viewTra(params); }
   else if(path==="muc-luc"){ active="#muc-luc"; viewMucLuc(params); }
   else if(path==="luot"){ active="#luot"; viewLuot(); }
+  else if(path==="nhap"){ active="#nhap"; viewNhap(); }
   else { viewHome(); }
   drawNav(active);
   if(resetScroll){ const y=scrollMem.get(location.hash); window.scrollTo({top:(y&&!path.startsWith("tu/"))?y:0}); }
