@@ -241,7 +241,7 @@ const pyHtml=s=>esc(s).replace(/([A-Za-zÀ-ỹ])([0-9])/g,'$1<sup class="t">$2</
 const tilde=(s,rep)=>s?esc(s).replace(/~/g,rep?`<mark class="hw">${esc(rep)}</mark>`:'<mark class="hw">~</mark>'):"";
 const isHan=s=>/\p{Script=Han}/u.test(s);
 // Phụ âm đầu; vần mũi tự thành âm tiết (Dng, Hng, Hm…) vẫn tính theo phụ âm đứng trước.
-const initialOf=syl=>{ const f=fold(syl); const m=f.match(/^(bh|gh|ng|[bpmdtnlzcsrgkh])(?=[aeiouy]|(ng|m)\d|\d|$)/); return m&&!/^(ng|m)\d*$/.test(f)?m[1]:""; };
+const initialOf=syl=>{ const f=fold(syl); const m=f.match(/^(bh|gh|ng|[bpmdtnlzcsrgkh])(?=[aeiouy]|(ng|m)h?\d|\d|$)/); return m&&!/^(ng|m)h?\d*$/.test(f)?m[1]:""; };
 const iniLabel=i=>i?i[0].toUpperCase()+i.slice(1):"Ø";
 // Chữ cái đầu tiếng Việt: giữ Ă Â Ê Ô Ơ Ư Đ, bỏ dấu thanh. Bỏ phần "(…)" ở đầu nghĩa.
 function vnLetter(s){
@@ -272,7 +272,7 @@ function build(list){
     // search index
     const segs=[]; w.senses.forEach(s=>[s.vi1,s.vi2].forEach(v=>String(v||"").split(/[,;]/).forEach(x=>{ const t=toks(x); if(t.length) segs.push(t); })));
     const pyT=[w.py,w.pyd].filter(Boolean).map(toks), boiT=[w.boi,w.boi0].filter(Boolean).map(toks);
-    w.ix={vi:segs, viF:segs.map(t=>t.map(fold)), py:pyT, pyF:pyT.map(t=>t.map(fold)), boi:boiT, boiF:boiT.map(t=>t.map(fold)),
+    w.ix={vi:segs, py:pyT, boi:boiT,
       han:w.han||"", zh:w.senses.map(s=>s.zh||"").join(" ")};
   }
   $("count").textContent=words.length.toLocaleString("vi-VN")+" từ";
@@ -295,13 +295,12 @@ function search(qRaw){
       if(sc) out.push([sc,w]); }
   } else {
     const qt=toks(q); if(!qt.length) return [];
-    const diac = fold(q)!==norm(q);
-    const qq = diac?qt:qt.map(fold);
+    // Luôn so đúng từng chữ, đúng dấu: gõ "chan" chỉ ra "chan", không ra "chắn", "chặn".
     for(const w of words){ const ix=w.ix;
       const sc=Math.max(
-        bestIn(diac?ix.vi:ix.viF,qq,same,[95,62,36]),
-        bestIn(diac?ix.py:ix.pyF,qq,pyEq,[88,56,30]),
-        bestIn(diac?ix.boi:ix.boiF,qq,pyEq,[84,52,26]));
+        bestIn(ix.vi,qt,same,[95,62,36]),
+        bestIn(ix.py,qt,pyEq,[88,56,30]),
+        bestIn(ix.boi,qt,pyEq,[84,52,26]));
       if(sc) out.push([sc,w]); }
   }
   return out.sort((a,b)=>b[0]-a[0]||[...(a[1].han||"")].length-[...(b[1].han||"")].length||a[1].order-b[1].order).map(x=>x[1]);
@@ -339,9 +338,9 @@ function viewTra(params){
     const s=q.value.trim(), box=$("res");
     $("qx").hidden=!s;
     if(!s){ box.innerHTML=installHtml()+`<div class="hint"><span>Ví dụ: <b>肉</b>, <b>Bhah4</b>, <b>Báh</b>, <b>thịt</b></span>
-      <span>Gõ có dấu để tìm đúng chữ (gõ <b>chán</b> sẽ không ra <b>chặn</b>). Gõ không dấu để tìm rộng hơn.</span></div>`; return; }
+      <span>Tìm đúng chữ, đúng dấu: gõ <b>chan</b> chỉ ra “chan”, gõ <b>chán</b> chỉ ra “chán”.</span></div>`; return; }
     const res=search(s);
-    if(!res.length){ box.innerHTML=`<div class="empty"><div class="han">無</div><b>Không tìm thấy “${esc(s)}”</b><span>Thử gõ cách khác, bỏ dấu, hoặc tra bằng chữ Hán.</span></div>`; return; }
+    if(!res.length){ box.innerHTML=`<div class="empty"><div class="han">無</div><b>Không tìm thấy “${esc(s)}”</b><span>Kiểm tra lại dấu, hoặc tra bằng chữ Hán, phiên âm.</span></div>`; return; }
     box.innerHTML=`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div><div></div>`;
     pager(box.lastElementChild,res,w=>rowHtml(w));
   };
@@ -351,20 +350,33 @@ function viewTra(params){
   if(!params.get("q")) q.focus({preventScroll:true});
 }
 
+// Nhóm mục lục: phụ âm đầu ("b","bh"…) hoặc nguyên âm đầu ("v:A","v:Ê"…, "v:Ng" cho âm mũi tự thành âm tiết).
+const VOW_ORDER=["A","E","Ê","I","O","Ô","U","Ư","Ng"];
+function amGroup(w){ if(w.ini) return w.ini; const t=norm(w.idx||w.py||"");
+  if(/^(ng|m)h?\d*$/.test(fold(t))) return "v:Ng"; const c=(t[0]||"").toUpperCase(); return "v:"+(c||"?"); }
+const amLabel=g=>g.startsWith("v:")?(g==="v:Ng"?"M·Ng":g.slice(2)):iniLabel(g);
+const capW=x=>x?x[0].toUpperCase()+x.slice(1).toLowerCase():x;
+const rhymeOf=w=>capW(String(w.idx||(w.py||"").split(/\s+/)[0]||"").trim().replace(/\d+$/,""))||"(khác)";
+const toneOf=w=>{ const m=String(w.idx||(w.py||"").split(/\s+/)[0]||"").match(/(\d)\s*$/); return m?+m[1]:0; };
 function viewAmTieu(params){
-  const groups=new Map(); for(const w of words){ if(!groups.has(w.ini)) groups.set(w.ini,[]); groups.get(w.ini).push(w); }
-  const inis=[...groups.keys()].sort((a,b)=>{ const x=INIT_ORDER.indexOf(a),y=INIT_ORDER.indexOf(b); return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b); });
-  let ini=params.get("dau"); if(ini===null||!groups.has(ini)) ini=inis[0]??"";
-  const list=groups.get(ini)||[];
-  const syls=new Map(); for(const w of list){ const k=w.idx||"(khác)"; if(!syls.has(k)) syls.set(k,[]); syls.get(k).push(w); }
-  const keys=[...syls.keys()].sort((a,b)=>fold(a).localeCompare(fold(b),"vi",{numeric:true}));
-  let am=params.get("am")||""; if(!syls.has(am)) am=keys[0]||"";
+  const groups=new Map(); for(const w of words){ const g=amGroup(w); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(w); }
+  const cons=INIT_ORDER.filter(i=>i&&groups.has(i));
+  const vows=[...groups.keys()].filter(g=>g.startsWith("v:")).sort((a,b)=>{ const x=VOW_ORDER.indexOf(a.slice(2)),y=VOW_ORDER.indexOf(b.slice(2)); return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b); });
+  let g=params.get("dau"); if(g===null||!groups.has(g)) g=cons[0]??vows[0];
+  const list=groups.get(g)||[];
+  const rh=new Map(); for(const w of list){ const k=rhymeOf(w); if(!rh.has(k)) rh.set(k,[]); rh.get(k).push(w); }
+  const keys=[...rh.keys()].sort((a,b)=>a.localeCompare(b,"vi"));
+  let am=params.get("am")||""; if(!rh.has(am)) am=keys[0]||"";
   const href=(d,a)=>"#am-tieu?dau="+encodeURIComponent(d)+(a?"&am="+encodeURIComponent(a):"");
-  V.innerHTML=`<div><h1 class="h1">Mục lục âm Triều Châu</h1><div class="muted">Chọn phụ âm đầu, rồi chọn âm.</div></div>
-    <section class="sec"><div class="lbl">Phụ âm đầu</div><div class="keys">${inis.map(i=>`<button type="button" data-h="${href(i)}" class="${i===ini?"on":""}">${iniLabel(i)}<small>${groups.get(i).length}</small></button>`).join("")}</div></section>
-    <section class="sec"><div class="lbl">Âm bắt đầu bằng ${iniLabel(ini)}</div><div class="chips">${keys.map(k=>`<button type="button" data-h="${href(ini,k)}" class="${k===am?"on":""}">${pyHtml(k)}<span class="n">${syls.get(k).length}</span></button>`).join("")}</div></section>
-    <section class="sec"><h2 class="h2">${pyHtml(am)} <span class="muted" style="font-weight:500;font-size:.9rem">· ${(syls.get(am)||[]).length} từ</span></h2><div id="lst"></div></section>`;
-  pager($("lst"),syls.get(am)||[],w=>rowHtml(w));
+  const btn=k=>`<button type="button" data-h="${href(k)}" class="${k===g?"on":""}">${esc(amLabel(k))}<small>${groups.get(k).length}</small></button>`;
+  const ws=(rh.get(am)||[]).slice().sort((a,b)=>toneOf(a)-toneOf(b)||a.order-b.order);
+  const tones=new Map(); for(const w of ws){ const t=toneOf(w); if(!tones.has(t)) tones.set(t,[]); tones.get(t).push(w); }
+  V.innerHTML=`<div><h1 class="h1">Mục lục âm Triều Châu</h1><div class="muted">Chọn âm đầu, rồi chọn vần.</div></div>
+    <section class="sec"><div class="lbl">Phụ âm đầu</div><div class="keys">${cons.map(btn).join("")}</div></section>
+    ${vows.length?`<section class="sec"><div class="lbl">Nguyên âm đầu</div><div class="keys">${vows.map(btn).join("")}</div></section>`:""}
+    <section class="sec"><div class="lbl">Vần bắt đầu bằng ${esc(amLabel(g))}</div><div class="chips">${keys.map(k=>`<button type="button" data-h="${href(g,k)}" class="${k===am?"on":""}">${esc(k)}<span class="n">${rh.get(k).length}</span></button>`).join("")}</div></section>
+    <section class="sec"><h2 class="h2">${esc(am)} <span class="muted" style="font-weight:500;font-size:.9rem">· ${ws.length} từ</span></h2>
+    ${[...tones].map(([t,arr])=>`<div class="lbl" style="margin:14px 0 8px">${t?`${esc(am)}<sup class="t">${t}</sup> · thanh ${t}`:"Không rõ thanh"} · ${arr.length} từ</div><div class="rows">${arr.map(w=>rowHtml(w)).join("")}</div>`).join("")}</section>`;
   V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); });
 }
 
@@ -374,11 +386,13 @@ function viewAmViet(params){
       if(!vnIndex.has(L)) vnIndex.set(L,[]); vnIndex.get(L).push({vi:s.vi1.trim(),w}); }
     for(const a of vnIndex.values()) a.sort((x,y)=>vnSort(x.vi.replace(/^(\([^)]*\)\s*)+/,""),y.vi.replace(/^(\([^)]*\)\s*)+/,"")));
   }
+  const VOW="A Ă Â E Ê I O Ô Ơ U Ư Y".split(" ");
   const letters=[...VN_LETTERS,"#"].filter(l=>vnIndex.has(l));
   let L=params.get("chu"); if(!vnIndex.has(L)) L=letters[0];
   const items=vnIndex.get(L)||[];
   V.innerHTML=`<div><h1 class="h1">Mục lục âm Việt</h1><div class="muted">Xếp theo nghĩa tiếng Việt, từ A đến Y.</div></div>
-    <section class="sec"><div class="keys">${letters.map(l=>`<button type="button" data-h="#am-viet?chu=${encodeURIComponent(l)}" class="${l===L?"on":""}">${l==="#"?"Khác":l}<small>${vnIndex.get(l).length}</small></button>`).join("")}</div></section>
+    ${[["Nguyên âm",letters.filter(l=>VOW.includes(l))],["Phụ âm",letters.filter(l=>!VOW.includes(l))]].filter(x=>x[1].length).map(([t,ls])=>
+      `<section class="sec"><div class="lbl">${t}</div><div class="keys">${ls.map(l=>`<button type="button" data-h="#am-viet?chu=${encodeURIComponent(l)}" class="${l===L?"on":""}">${l==="#"?"Khác":l}<small>${vnIndex.get(l).length}</small></button>`).join("")}</div></section>`).join("")}
     <section class="sec"><h2 class="h2">${L==="#"?"Khác":L} <span class="muted" style="font-weight:500;font-size:.9rem">· ${items.length.toLocaleString("vi-VN")} nghĩa</span></h2><div id="lst"></div></section>`;
   pager($("lst"),items,x=>rowHtml(x.w,x.vi),80);
   V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); });
