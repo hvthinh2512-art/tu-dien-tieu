@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Từ điển Tiếng Tiều</title>
 <meta name="description" content="Tra từ tiếng Triều Châu (Tiều) theo chữ Hán, phiên âm, phiên âm bồi và nghĩa tiếng Việt.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fdfcf9">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a9ff0'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b5342a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,19 +16,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E6%BD%AE&display=block">
 <style>
 /* Layout: one centered column + a fixed bottom bar on every screen size. */
 :root{
-  --bg:#ffffff; --surface:#f4f8fc; --line:#e5edf5;
-  --ink:#1c2433; --muted:#5f6b7e; --faint:#98a3b3;
-  --primary:#3a9ff0; --primary-deep:#1f7fd0; --primary-soft:#e4f2fe;
+  /* Men lam (gốm lam Triều Châu): nền ngà, lam cô-ban, dấu đỏ son */
+  --bg:#fdfcf9; --surface:#f3f1eb; --line:#e8e3d8; --card:#ffffff;
+  --ink:#1d2330; --muted:#5b6270; --faint:#9a9fa8;
+  --primary:#2b5ea7; --primary-deep:#1c4078; --primary-soft:#e7eef8; --prgb:43,94,167;
+  --seal:#b5342a; --hero-a:#eef3fa; --hero-b:#faf8f2;
   --orange-soft:#fff2dd; --green-soft:#e2f4ea;
-  --shadow:0 10px 30px rgba(40,90,160,.08); --shadow-sm:0 4px 14px rgba(40,90,160,.07);
+  --shadow:0 10px 30px rgba(var(--prgb),.08); --shadow-sm:0 4px 14px rgba(var(--prgb),.07);
   --r-lg:24px; --r:16px;
   --f-han:"Noto Serif SC","Songti SC","SimSun","PMingLiU",serif;
   --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light; padding-top:env(safe-area-inset-top,0px);
 }
+html[data-theme="son"]{--primary:#a8352c;--primary-deep:#7c241d;--primary-soft:#f8e9e5;--prgb:168,53,44;--hero-a:#f9ece7;--hero-b:#fbf8f2}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -51,20 +55,45 @@ html.fs1{font-size:112.5%} html.fs2{font-size:125%}
 mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .sugg{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
 .recent{display:flex;flex-direction:column;gap:10px}
-.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:20px;border-radius:var(--r-lg);background:linear-gradient(135deg,#f3f9ff,#fff7ec);border:1px solid var(--line)}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:20px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));border:1px solid var(--line)}
 .today .bh{font-family:var(--f-han);font-size:3.4rem;line-height:1;font-weight:700}
 .today .lb{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .today .py{font-weight:700;font-size:1.1rem}
 .today .mn{font-size:1.05rem}
-.ex .ps{color:#33415a;font-weight:500;font-size:.95rem;letter-spacing:.01em}
-.logo{width:38px;height:38px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;font-family:var(--f-han);font-size:21px;font-weight:700;flex:none}
+.exbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
+.exbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.exbar button[aria-pressed="false"]{opacity:.45;text-decoration:line-through;background:var(--surface)}
+.exbar .sw{width:8px;height:8px;border-radius:50%;display:inline-block}
+html.h-tc .ex .tc,html.h-ps .ex .ps,html.h-bo .ex .bo,html.h-vi .ex .vi,html.h-zh .ex .pz{display:none}
+.ex .vi{color:#245a3b}
+.exhit{display:flex;flex-direction:column;gap:3px;margin-top:4px;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:.9rem}
+.exhit .tc{font-family:var(--f-han);font-size:1rem}
+.ex .ps{color:var(--primary-deep);font-weight:500;font-size:.95rem;letter-spacing:.01em}
+.logo{width:40px;height:40px;border-radius:7px;background:var(--seal);color:#fff;display:grid;place-items:center;font-family:"Ma Shan Zheng",var(--f-han);font-size:27px;line-height:1;flex:none;position:relative;transform:rotate(-3deg);box-shadow:0 2px 6px rgba(181,52,42,.25)}
+.logo::after{content:"";position:absolute;inset:3px;border:1.4px solid rgba(255,255,255,.85);border-radius:4px}
+header.top{position:relative;overflow:hidden}
+header.top::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cdefs%3E%3Cg id='w'%3E%3Ccircle r='23.5' fill='%23fdfcf9'/%3E%3Cg fill='none' stroke='%232b5ea7' stroke-opacity='.16' stroke-width='1.1'%3E%3Ccircle r='22'/%3E%3Ccircle r='16.5'/%3E%3Ccircle r='11'/%3E%3Ccircle r='5.5'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23w' x='24' y='0'/%3E%3Cuse href='%23w' x='0' y='12'/%3E%3Cuse href='%23w' x='48' y='12'/%3E%3Cuse href='%23w' x='24' y='24'/%3E%3C/svg%3E");
+  background-size:48px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 45%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,transparent 45%,#000 100%)}
+header.top .wrap{position:relative}
+.topnav{display:none}
+@media (min-width:1000px){
+  .bar{display:none} main{padding-bottom:48px}
+  .topnav{display:flex;gap:4px;margin-left:28px}
+  .topnav a{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;font-weight:600;font-size:.92rem;color:var(--muted)}
+  .topnav a .ico{width:19px;height:19px}
+  .topnav a:hover{background:var(--surface);color:var(--ink)}
+  .topnav a.on{background:var(--primary-soft);color:var(--primary-deep)}
+  header.top{padding-block:18px 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .toast{bottom:32px}
+}
 .name{font-weight:700;font-size:1.02rem;line-height:1.2}
 .sub{font-size:.78rem;color:var(--muted)}
 main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 .view{display:flex;flex-direction:column;gap:22px}
 
 /* bottom bar */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(253,252,249,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .bar nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .bar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--muted);font-size:.72rem;font-weight:600;text-align:center;line-height:1.2}
@@ -106,7 +135,7 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 .row .mean.big{font-size:1rem;font-weight:700;color:var(--ink)}
 .row .ico{color:var(--faint);width:18px;height:18px}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:600;background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.btn.primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(58,159,240,.25)}
+.btn.primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(var(--prgb),.22)}
 .btn.danger{background:#fde8e8;color:#a32020}
 .btn .ico{width:18px;height:18px}
 .btn:disabled{opacity:.5;cursor:default}
@@ -129,10 +158,18 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 /* detail */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .iconbtn{width:46px;height:46px;border-radius:15px;border:0;background:var(--surface);display:grid;place-items:center}
-.detail{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-@media (min-width:860px){.detail{grid-template-columns:320px minmax(0,1fr);gap:28px}}
-@media (min-width:1120px){.detail{grid-template-columns:380px minmax(0,1fr);gap:40px}.detail .hero{position:sticky;top:20px}}
-.hero{border-radius:var(--r-lg);background:linear-gradient(160deg,#eaf5ff,#f6fbff 60%,#fff);border:1px solid #e1effb;padding:24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "main" "side";gap:20px;align-items:start}
+.detail .hero{grid-area:hero}.detail .dmain{grid-area:main;min-width:0}.detail .side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:22px}
+.side .mini{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.side .mini a{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.side .mini a:first-child{border-top:0}
+.side .mini a:hover{background:var(--surface)}
+.side .mini .h{font-family:var(--f-han);font-size:1.25rem;min-width:2.4em}
+.side .mini .tx{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.35}
+.side .mini .tx>span{font-size:.88rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:860px){.detail{grid-template-columns:320px minmax(0,1fr);grid-template-areas:"hero main" "side main";grid-template-rows:auto 1fr;column-gap:28px}}
+@media (min-width:1120px){.detail{grid-template-columns:360px minmax(0,1fr);column-gap:40px}}
+.hero{border-radius:var(--r-lg);background:linear-gradient(160deg,var(--hero-a),var(--hero-b) 70%,var(--card));border:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .hero .big{font-family:var(--f-han);font-weight:700;font-size:clamp(80px,24vw,136px);line-height:1.08;overflow-wrap:anywhere}
 .hero .big.long{font-size:clamp(50px,14vw,84px)}
 .hero .py{font-size:1.45rem;font-weight:700}
@@ -142,7 +179,7 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary-deep);white-space:nowrap}
 .tag.gray{background:var(--surface);color:var(--muted)}
 .senses{display:flex;flex-direction:column;gap:12px}
-.sense{border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
+.sense{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
 .sense .sh{display:flex;gap:12px;align-items:flex-start}
 .num{width:30px;height:30px;border-radius:50%;background:var(--primary-soft);color:var(--primary-deep);display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
 .sense .m{font-size:1.2rem;font-weight:700;line-height:1.35}
@@ -150,7 +187,7 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 .sense .zh{font-family:var(--f-han);color:var(--muted)}
 .ex{background:var(--surface);border-radius:var(--r);padding:13px 15px;display:flex;flex-direction:column;gap:4px}
 .ex .tc{font-family:var(--f-han);font-size:1.15rem}
-.ex .bo{font-style:italic;color:#4b5568}
+.ex .bo{font-style:italic;color:#7a6136}
 .ex .pz{font-family:var(--f-han);color:var(--muted);font-size:.95rem}
 .mlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .mlist li{display:flex;gap:10px;align-items:baseline;font-size:1.12rem;font-weight:650;line-height:1.35}
@@ -223,7 +260,7 @@ details.help code{background:#fff;border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div class="logo">潮</div><div><div class="name">Từ điển Tiếng Tiều</div><div class="sub" id="count">Đang tải…</div></div><div class="fsz" role="group" aria-label="Cỡ chữ"><button type="button" data-fs="0" aria-label="Chữ thường" style="font-size:.8rem">A</button><button type="button" data-fs="1" aria-label="Chữ lớn" style="font-size:.95rem">A</button><button type="button" data-fs="2" aria-label="Chữ rất lớn" style="font-size:1.1rem">A</button></div></div></header>
+<header class="top"><div class="wrap"><div class="logo">潮</div><div><div class="name">Từ điển Tiếng Tiều</div><div class="sub" id="count">Đang tải…</div></div><nav class="topnav" id="nav2" aria-label="Điều hướng"></nav><div class="fsz" role="group" aria-label="Cỡ chữ"><button type="button" data-fs="0" aria-label="Chữ thường" style="font-size:.8rem">A</button><button type="button" data-fs="1" aria-label="Chữ lớn" style="font-size:.95rem">A</button><button type="button" data-fs="2" aria-label="Chữ rất lớn" style="font-size:1.1rem">A</button></div></div></header>
 <main><div class="wrap"><div class="view" id="view"><div class="loading">Đang tải từ điển…</div></div></div></main>
 <div class="bar"><nav id="nav" aria-label="Điều hướng"></nav></div>
 <div class="toast" id="toast" hidden></div>
@@ -300,6 +337,9 @@ function build(list){
     // search index
     const segs=[]; w.senses.forEach(s=>[s.vi1,s.vi2].forEach(v=>String(v||"").split(/[,;]/).forEach(x=>{ const t=toks(x); if(t.length) segs.push(t); })));
     const pyT=[w.py,w.pyd].filter(Boolean).map(toks), boiT=[w.boi,w.boi0].filter(Boolean).map(toks);
+    w.exi=[]; w.senses.forEach(s=>{ const tc=splitEx(s.exTc), vi=splitEx(s.exVi), zh=splitEx(s.exZh), n=Math.max(tc.length,vi.length);
+      for(let i=0;i<n;i++){ const v=(vi.length===n?vi[i]:"")||"", t=(tc.length===n?tc[i]:"")||""; if(!v&&!t) continue;
+        w.exi.push({tc:t.replace(/~/g,w.han||""),vi:v,zh:(zh.length===n?zh[i]:"")||"",t:toks(v)}); } });
     w.ix={vi:segs, py:pyT, boi:boiT,
       han:w.han||"", zh:w.senses.map(s=>s.zh||"").join(" ")};
   }
@@ -362,6 +402,15 @@ function pager(box,items,html,step=60){
 function toast(m){ const t=$("toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,2600); }
 function setHashQuiet(h){ history.replaceState(null,"",h); }
 
+// Tìm trong câu ví dụ (đúng nguyên chữ, đúng dấu); bỏ những từ đã có ở kết quả chính
+function searchEx(q,skip){ q=q.trim(); const out=[]; if(!q) return out; const han=isHan(q), qt=han?null:toks(q); if(!han&&!qt.length) return out;
+  for(const w of words){ if(skip.has(w)) continue; const hit=w.exi.find(e=>han?(e.tc.includes(q)||e.zh.includes(q)):phrase(e.t,qt,same)>=0); if(hit) out.push({w,e:hit}); }
+  return out; }
+const exRow=({w,e})=>`<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${esc(w.han||"?")}</div>
+  <div class="body"><div class="top"><span class="py">${pyHtml(w.py)}</span><span class="boi">${esc(w.mean)}</span></div>
+  <div class="exhit">${e.tc?`<span class="tc">${esc(e.tc)}</span>`:""}${e.vi?`<span>${hl(e.vi)}</span>`:""}</div></div>${ico("right")}</a>`;
+function exSection(box,list){ if(!list.length) return; box.insertAdjacentHTML("beforeend",`<section class="sec" style="margin-top:26px"><h2 class="h2">Có trong câu ví dụ <span class="muted" style="font-weight:500;font-size:.9rem">· ${list.length.toLocaleString("vi-VN")} từ</span></h2><div></div></section>`);
+  pager(box.lastElementChild.lastElementChild,list,exRow,30); }
 // Gợi ý khi gõ không dấu mà không có chữ đó: "chan" → chăn, chán, chạn…
 function suggest(q){
   const qt=toks(q); if(!qt.length||isHan(q)) return [];
@@ -397,14 +446,15 @@ function viewTra(params){
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
       if($("rcx")) $("rcx").onclick=()=>{ try{ localStorage.removeItem(RECENT_KEY); }catch{} run(); };
       return; }
-    const res=search(s);
+    const res=search(s), exr=searchEx(s,new Set(res));
     if(!res.length){ const sg=suggest(s);
       box.innerHTML=`<div class="empty sugg"><div class="han">無</div><b>Không có chữ “${esc(s)}”</b>
         ${sg.length?`<span>Có phải bạn muốn tra:</span><div class="chips" style="justify-content:center">${sg.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:`<span>Kiểm tra lại dấu, hoặc tra bằng chữ Hán, phiên âm.</span>`}</div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
-      return; }
+      exSection(box,exr); return; }
     box.innerHTML=`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div><div></div>`;
     pager(box.lastElementChild,res,w=>rowHtml(w));
+    exSection(box,exr);
   };
   let t; q.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(()=>{ run(); setHashQuiet("#"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"")); },160); });
   $("qx").onclick=()=>{ q.value=""; run(); setHashQuiet("#"); q.focus(); };
@@ -486,11 +536,21 @@ function examplesHtml(s,w){
   if(!fit(f.tc)&&s.exTc) rest.push(`<div class="tc">${tilde(s.exTc,w.han)}</div>`);
   if(!fit(f.ps)&&s.exPy) rest.push(`<div class="ps">${tildePy(s.exPy,w.py)}</div>`);
   if(!fit(f.bo)&&s.exBoi) rest.push(`<div class="bo">${tilde(s.exBoi,w.boi)}</div>`);
-  if(!fit(f.vi)&&s.exVi) rest.push(`<div>${tilde(s.exVi,s.vi1)}</div>`);
+  if(!fit(f.vi)&&s.exVi) rest.push(`<div class="vi">${tilde(s.exVi,"")}</div>`);
   if(!fit(f.zh)&&s.exZh) rest.push(`<div class="pz">${esc(s.exZh)}</div>`);
-  const one=x=>(x.tc||x.ps||x.bo||x.vi||x.zh)?`<div class="ex">${x.tc?`<div class="tc">${tilde(x.tc,w.han)}</div>`:""}${x.ps?`<div class="ps">${tildePy(x.ps,w.py)}</div>`:""}${x.bo?`<div class="bo">${tilde(x.bo,w.boi)}</div>`:""}${x.vi?`<div>${tilde(x.vi,"")}</div>`:""}${x.zh?`<div class="pz">${esc(x.zh)}</div>`:""}</div>`:"";
+  const one=x=>(x.tc||x.ps||x.bo||x.vi||x.zh)?`<div class="ex">${x.tc?`<div class="tc">${tilde(x.tc,w.han)}</div>`:""}${x.ps?`<div class="ps">${tildePy(x.ps,w.py)}</div>`:""}${x.bo?`<div class="bo">${tilde(x.bo,w.boi)}</div>`:""}${x.vi?`<div class="vi">${tilde(x.vi,"")}</div>`:""}${x.zh?`<div class="pz">${esc(x.zh)}</div>`:""}</div>`:"";
   return `<div class="exs"><div class="lb">Ví dụ${n>1?` · ${n} câu`:""}</div>${items.map(one).join("")}${rest.length?`<div class="ex">${rest.join("")}</div>`:""}</div>`;
 }
+const miniList=ws=>`<div class="mini">${ws.map(x=>`<a href="${wordHref(x)}"><span class="h">${esc(x.han)}</span><span class="tx"><b>${pyHtml(x.py)}</b><span>${esc(x.mean)}</span></span></a>`).join("")}</div>`;
+// Chú thích + bật/tắt từng dòng ví dụ (nhớ lựa chọn)
+const EXL=[["tc","Chữ Tiều","var(--ink)"],["ps","Phiên âm","var(--primary-deep)"],["bo","Bồi","#7a6136"],["vi","Tiếng Việt","#245a3b"],["zh","Phổ Thông","var(--faint)"]];
+const getExHide=()=>{ try{ return JSON.parse(localStorage.getItem("tdt_exhide")||"[]"); }catch{ return []; } };
+function applyExHide(){ const h=getExHide(); EXL.forEach(([k])=>document.documentElement.classList.toggle("h-"+k,h.includes(k))); }
+const exBar=()=>`<div class="exbar" id="exbar"><span>Dòng trong ví dụ:</span>${EXL.map(([k,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${!getExHide().includes(k)}"><span class="sw" style="background:${c}"></span>${l}</button>`).join("")}</div>`;
+function bindExBar(){ const b=$("exbar"); if(!b) return; b.onclick=e=>{ const t=e.target.closest("button"); if(!t) return; let h=getExHide(); const k=t.dataset.k;
+  h=h.includes(k)?h.filter(x=>x!==k):[...h,k]; if(h.length>=EXL.length) return toast("Cần giữ ít nhất một dòng"); try{ localStorage.setItem("tdt_exhide",JSON.stringify(h)); }catch{}
+  t.setAttribute("aria-pressed",String(!h.includes(k))); applyExHide(); }; }
+applyExHide();
 function viewWord(han,py){
   const w=byKey.get((han==="-"?"":han)+"|"+py.replace(/_/g," "));
   if(!w){ V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button></div>
@@ -498,13 +558,15 @@ function viewWord(han,py){
   document.title=`${w.han} ${w.py} · Từ điển Tiếng Tiều`;
   const prons=[]; if(w.pyd&&w.pyd!==w.py) prons.push(["Đổi dấu",pyHtml(w.pyd)]); if(w.boi) prons.push(["Bồi",esc(w.boi)]); if(w.boi0) prons.push(["Bồi gốc",esc(w.boi0)]);
   const sameAm=words.filter(x=>x!==w&&x.idx&&x.idx===w.idx);
+  const withChar=w.han&&[...w.han].length<=2?words.filter(x=>x!==w&&x.han&&x.han!==w.han&&x.han.includes(w.han)):[];
   const sees=[...new Set(w.senses.flatMap(s=>(s.see||"").split(/[;；\n]+/).map(x=>x.trim()).filter(Boolean)))];
   V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><button class="btn" id="cp" type="button">${ico("link")}Chép link</button></div>
     <div class="detail">
       <div class="hero"><div class="big${[...(w.han||"")].length>=3?" long":""}">${esc(w.han||"—")}</div><div class="py">${pyHtml(w.py)}</div>
         ${prons.length?`<div class="prons">${prons.map(([l,v])=>`<div class="p"><small>${l}</small><b>${v}</b></div>`).join("")}</div>`:""}
         ${w.idx?`<a class="tag" href="#am-tieu?dau=${encodeURIComponent(w.ini)}&am=${encodeURIComponent(w.idx)}"><span>Mục lục: ${pyHtml(w.idx)}</span></a>`:""}</div>
-      <div class="sec"><h2 class="h2">${w.senses.length>1?w.senses.length+" nghĩa":"Nghĩa"}</h2>
+      <div class="sec dmain"><h2 class="h2">${w.senses.length>1?w.senses.length+" nghĩa":"Nghĩa"}</h2>
+        ${w.senses.some(s=>s.exTc||s.exVi)?exBar():""}
         <div class="senses">${w.senses.map((s,i)=>`<article class="sense"><div class="sh">${w.senses.length>1?`<span class="num">${i+1}</span>`:""}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
             ${(()=>{ const ms=splitMean(s.vi1); return ms.length>1?`<ol class="mlist">${ms.map((m,j)=>`<li><i>${String.fromCharCode(97+j)}</i><span>${esc(m)}</span></li>`).join("")}</ol>`:`<div class="m">${esc(s.vi1||"—")}</div>`; })()}
             ${s.vi2?`<div class="alt2">Cũng nói: ${esc(s.vi2)}</div>`:""}
@@ -513,8 +575,12 @@ function viewWord(han,py){
           ${examplesHtml(s,w)}
           ${s.note?`<div class="note"><b>Ghi chú</b><span>${esc(s.note)}</span></div>`:""}</article>`).join("")}</div>
         ${sees.length?`<section class="sec"><h2 class="h2">Xem thêm</h2><div class="links">${sees.map(x=>`<a href="#?q=${encodeURIComponent(x.split("/")[0].trim())}">${esc(x)}</a>`).join("")}</div></section>`:""}
-        ${sameAm.length?`<section class="sec"><h2 class="h2">Cùng âm ${pyHtml(w.idx)}</h2><div class="rows" style="grid-template-columns:minmax(0,1fr)">${sameAm.slice(0,8).map(x=>rowHtml(x)).join("")}</div></section>`:""}
-      </div></div>`;
+      </div>
+      <aside class="side">
+        ${withChar.length?`<section class="sec"><h2 class="h2">Từ có chữ <span class="han">${esc(w.han)}</span> <span class="muted" style="font-weight:500;font-size:.9rem">· ${withChar.length}</span></h2>${miniList(withChar.slice(0,12))}${withChar.length>12?`<a class="btn" style="margin-top:10px" href="#?q=${encodeURIComponent(w.han)}">Xem tất cả</a>`:""}</section>`:""}
+        ${sameAm.length?`<section class="sec"><h2 class="h2">Cùng âm ${pyHtml(w.idx)} <span class="muted" style="font-weight:500;font-size:.9rem">· ${sameAm.length}</span></h2>${miniList(sameAm.slice(0,12))}</section>`:""}
+      </aside></div>`;
+  bindExBar();
   $("bk").onclick=goBack;
   if(navigator.share&&isMobile) $("cp").innerHTML=ico("link")+"Chia sẻ";
   $("cp").onclick=async()=>{ if(navigator.share&&isMobile){ try{ await navigator.share({title:document.title,text:`${w.han} ${w.py}: ${w.mean}`,url:location.href}); }catch{} return; }
@@ -741,6 +807,9 @@ window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEv
 window.addEventListener("appinstalled",()=>{ installEvt=null; $("inst")?.remove(); });
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
+// ---------- bảng màu: men lam (mặc định) hoặc đỏ son; xem thử bằng ?giao-dien=son ----------
+(()=>{ let t=new URLSearchParams(location.search).get("giao-dien"); try{ if(t) localStorage.setItem("tdt_theme",t); else t=localStorage.getItem("tdt_theme"); }catch{}
+  if(t==="son") document.documentElement.dataset.theme="son"; else delete document.documentElement.dataset.theme; })();
 // ---------- cỡ chữ ----------
 function setFs(n){ document.documentElement.classList.remove("fs1","fs2"); if(n>0) document.documentElement.classList.add("fs"+n);
   document.querySelectorAll(".fsz button").forEach(b=>b.classList.toggle("on",+b.dataset.fs===n)); try{ localStorage.setItem("tdt_fs",String(n)); }catch{} }
@@ -751,7 +820,8 @@ setFs((()=>{ try{ return +localStorage.getItem("tdt_fs")||0; }catch{ return 0; }
 const NAV=[["search","#","Tra cứu"],["tieu","#am-tieu","Âm Tiều"],["viet","#am-viet","Âm Việt"],["tag","#tu-loai","Từ loại"],["lock","#quan-tri","Quản trị"]];
 let navDepth=0;
 function goBack(){ if(navDepth>0) history.back(); else location.hash="#"; }
-function drawNav(active){ $("nav").innerHTML=NAV.map(([i,h,l])=>`<a class="${active===h?"on":""}" href="${h}"><span class="pill">${ico(i)}</span>${l}</a>`).join(""); }
+function drawNav(active){ $("nav").innerHTML=NAV.map(([i,h,l])=>`<a class="${active===h?"on":""}" href="${h}"><span class="pill">${ico(i)}</span>${l}</a>`).join("");
+  $("nav2").innerHTML=NAV.map(([i,h,l])=>`<a class="${active===h?"on":""}" href="${h}">${ico(i)}${l}</a>`).join(""); }
 const scrollMem=new Map(); let curHash=null;
 function render(resetScroll=true){
   const [path,qs=""]=location.hash.slice(1).split("?"), params=new URLSearchParams(qs);
