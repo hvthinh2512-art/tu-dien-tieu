@@ -214,7 +214,8 @@ const FIELDS=[["idx","Mục lục"],["han","Tiếng Tiều"],["py","Phiên âm c
   ["exBoi","Phiên âm bồi ví dụ"],["exVi","Dịch nghĩa ví dụ"],["exZh","Ví dụ bằng tiếng Phổ Thông"],["see","Xem thêm"],["note","Ghi chú"]];
 const KEYS=FIELDS.map(f=>f[0]);
 const INIT_ORDER=["b","p","bh","m","d","t","n","l","z","c","s","r","g","k","gh","ng","h",""];
-const VN_LETTERS="A Ă Â B C D Đ E Ê G H I K L M N O Ô Ơ P Q R S T U Ư V X Y".split(" ");
+const VN_LETTERS="A Ă Â B C Ch D Đ E Ê G Gh Gi H I K Kh L M N Ng Ngh Nh O Ô Ơ P Ph Qu R S T Th Tr U Ư V X Y".split(" ");
+const VN_DOUBLE=["Ngh","Ch","Gh","Gi","Kh","Ng","Nh","Ph","Qu","Th","Tr"];
 const ICON={
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
   tieu:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14v6M14 17h6"/>',
@@ -247,8 +248,11 @@ const iniLabel=i=>i?i[0].toUpperCase()+i.slice(1):"Ø";
 function vnLetter(s){
   let t=String(s||"").normalize("NFC").trim().replace(/^(\([^)]*\)\s*)+/,"").replace(/^[^\p{L}\p{N}]+/u,"");
   if(!t) return "#";
-  const c=t[0].normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g,"").normalize("NFC").toUpperCase();
-  return VN_LETTERS.includes(c)?c:"#";
+  const h=t.slice(0,4).normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g,"").normalize("NFC").toLowerCase();
+  // Phụ âm đôi (Ch, Ng, Ngh, Th, Tr…); "gi" chỉ tính khi theo sau là nguyên âm (gì, giờ) chứ không phải "gin…" trơn.
+  for(const d of VN_DOUBLE){ if(h.startsWith(d.toLowerCase())&&(d!=="Gi"||h.length===2||/[aăâeêioôơuưy]/.test(h[2]||"")||h.length<3)) return d; }
+  const c=h[0].toUpperCase();
+  return c==="Q"?"Qu":VN_LETTERS.includes(c)?c:"#";
 }
 const vnSort=(a,b)=>a.localeCompare(b,"vi",{sensitivity:"base"});
 const splitPos=p=>clean(p)?clean(p).split(/\s*[\/,;]\s*/).map(x=>x.trim()).filter(Boolean):[];
@@ -392,8 +396,8 @@ function viewAmViet(params){
   const items=vnIndex.get(L)||[];
   V.innerHTML=`<div><h1 class="h1">Mục lục âm Việt</h1><div class="muted">Xếp theo nghĩa tiếng Việt, từ A đến Y.</div></div>
     ${[["Nguyên âm",letters.filter(l=>VOW.includes(l))],["Phụ âm",letters.filter(l=>!VOW.includes(l))]].filter(x=>x[1].length).map(([t,ls])=>
-      `<section class="sec"><div class="lbl">${t}</div><div class="keys">${ls.map(l=>`<button type="button" data-h="#am-viet?chu=${encodeURIComponent(l)}" class="${l===L?"on":""}">${l==="#"?"Khác":l}<small>${vnIndex.get(l).length}</small></button>`).join("")}</div></section>`).join("")}
-    <section class="sec"><h2 class="h2">${L==="#"?"Khác":L} <span class="muted" style="font-weight:500;font-size:.9rem">· ${items.length.toLocaleString("vi-VN")} nghĩa</span></h2><div id="lst"></div></section>`;
+      `<section class="sec"><div class="lbl">${t}</div><div class="keys">${ls.map(l=>`<button type="button" data-h="#am-viet?chu=${encodeURIComponent(l)}" class="${l===L?"on":""}">${l==="#"?"( … )":l}<small>${vnIndex.get(l).length}</small></button>`).join("")}</div></section>`).join("")}
+    <section class="sec"><h2 class="h2">${L==="#"?"Chỉ có ghi chú trong ngoặc (ngữ tố, từ tố, họ, xem âm khác…)":L} <span class="muted" style="font-weight:500;font-size:.9rem">· ${items.length.toLocaleString("vi-VN")} nghĩa</span></h2><div id="lst"></div></section>`;
   pager($("lst"),items,x=>rowHtml(x.w,x.vi),80);
   V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); });
 }
