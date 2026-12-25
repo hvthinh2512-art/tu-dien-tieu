@@ -364,7 +364,7 @@ const rhymeOf=w=>capW(String(w.idx||(w.py||"").split(/\s+/)[0]||"").trim().repla
 const toneOf=w=>{ const m=String(w.idx||(w.py||"").split(/\s+/)[0]||"").match(/(\d)\s*$/); return m?+m[1]:0; };
 function viewAmTieu(params){
   const groups=new Map(); for(const w of words){ const g=amGroup(w); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(w); }
-  const cons=INIT_ORDER.filter(i=>i&&groups.has(i));
+  const cons=[...groups.keys()].filter(i=>i&&!i.startsWith("v:")).sort((a,b)=>a.localeCompare(b)); // theo ABC: B, Bh, C, D, G, Gh, H…
   const vows=[...groups.keys()].filter(g=>g.startsWith("v:")).sort((a,b)=>{ const x=VOW_ORDER.indexOf(a.slice(2)),y=VOW_ORDER.indexOf(b.slice(2)); return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b); });
   let g=params.get("dau"); if(g===null||!groups.has(g)) g=cons[0]??vows[0];
   const list=groups.get(g)||[];
