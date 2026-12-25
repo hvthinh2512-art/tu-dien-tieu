@@ -53,6 +53,7 @@ html.fs1{font-size:112.5%} html.fs2{font-size:125%}
 .fsz button{border:0;background:none;border-radius:9px;min-width:34px;height:32px;font-weight:700;color:var(--muted);line-height:1}
 .fsz button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
 mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
+.ch mark.q{background:none;color:var(--primary);padding:0}
 .sugg{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
 .recent{display:flex;flex-direction:column;gap:10px}
 .today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:20px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));border:1px solid var(--line)}
@@ -379,13 +380,16 @@ const wordHref=w=>"#tu/"+encodeURIComponent(w.han||"-")+"/"+encodeURIComponent((
 const chCls=h=>{ const n=[...(h||"")].length; return n>=4?"ch xlong":n===3?"ch long":"ch"; };
 // Tô vàng chữ đang tra trong nghĩa (đúng nguyên chữ, đúng dấu)
 let hlRe=null;
-function setHl(q){ hlRe=null; q=(q||"").trim(); if(!q||isHan(q)) return;
+let hlHanQ="";
+// Tô chữ Hán đang tra (khớp nguyên cụm chữ)
+const hlh=s=>{ s=String(s??""); if(!hlHanQ||!s.includes(hlHanQ)) return esc(s); return s.split(hlHanQ).map(esc).join(`<mark class="q">${esc(hlHanQ)}</mark>`); };
+function setHl(q){ hlRe=null; q=(q||"").trim(); hlHanQ=q&&isHan(q)?q:""; if(!q||isHan(q)) return;
   const t=q.normalize("NFC").replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
   try{ hlRe=new RegExp(`(?<![\\p{L}\\p{N}])(${t})(?![\\p{L}\\p{N}])`,"giu"); }catch{ hlRe=null; } }
 const hl=s=>{ s=String(s??""); if(!hlRe) return esc(s); let out="",last=0; s.replace(hlRe,(m,_g,i)=>{ out+=esc(s.slice(last,i))+`<mark class="q">${esc(m)}</mark>`; last=i+m.length; return m; }); return out+esc(s.slice(last)); };
 function rowHtml(w,mean){
   const extra=!mean&&w.senses.length>1?` <span class="muted" style="font-size:.8rem">· ${w.senses.length} nghĩa</span>`:"";
-  return `<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${esc(w.han||"?")}</div>
+  return `<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${w.han?hlh(w.han):"?"}</div>
     <div class="body">${mean?`<div class="mean big">${esc(mean)}</div>`:""}
       <div class="top"><span class="py">${pyHtml(w.py)}</span>${w.boi?`<span class="boi">${esc(w.boi)}</span>`:""}</div>
       ${mean?"":`<div class="mean">${hl(w.mean)}${extra}</div>`}</div>${ico("right")}</a>`;
@@ -408,7 +412,7 @@ function searchEx(q,skip){ q=q.trim(); const out=[]; if(!q) return out; const ha
   return out; }
 const exRow=({w,e})=>`<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${esc(w.han||"?")}</div>
   <div class="body"><div class="top"><span class="py">${pyHtml(w.py)}</span><span class="boi">${esc(w.mean)}</span></div>
-  <div class="exhit">${e.tc?`<span class="tc">${esc(e.tc)}</span>`:""}${e.vi?`<span>${hl(e.vi)}</span>`:""}</div></div>${ico("right")}</a>`;
+  <div class="exhit">${e.tc?`<span class="tc">${hlh(e.tc)}</span>`:""}${e.vi?`<span>${hl(e.vi)}</span>`:""}${hlHanQ&&e.zh.includes(hlHanQ)&&!e.tc.includes(hlHanQ)?`<span class="tc" style="color:var(--muted)">${hlh(e.zh)}</span>`:""}</div></div>${ico("right")}</a>`;
 function exSection(box,list){ if(!list.length) return; box.insertAdjacentHTML("beforeend",`<section class="sec" style="margin-top:26px"><h2 class="h2">Có trong câu ví dụ <span class="muted" style="font-weight:500;font-size:.9rem">· ${list.length.toLocaleString("vi-VN")} từ</span></h2><div></div></section>`);
   pager(box.lastElementChild.lastElementChild,list,exRow,30); }
 // Gợi ý khi gõ không dấu mà không có chữ đó: "chan" → chăn, chán, chạn…
