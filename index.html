@@ -386,7 +386,7 @@ let entries=[], words=[], byKey=new Map(), posMap=new Map(), topicMap=new Map(),
 const splitTopic=v=>String(v||"").split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
 // Nhóm lớn cho mục Chủ đề; chủ đề mới chưa có ở đây sẽ vào nhóm "Khác"
 const TOPIC_GROUPS=[
-  ["Con người",["Cơ thể người","Ngoại hình người","Con người, nghề nghiệp","Gia đình, họ hàng","Xưng hô, đại từ","Họ, tên người","Tên riêng","Bệnh tật, y tế","Tính cách, cảm xúc","Suy nghĩ, trí nhớ","Giác quan","Trạng thái, cảm giác"]],
+  ["Con người",["Cơ thể người","Ngoại hình người","Con người, nghề nghiệp","Gia đình, họ hàng","Xưng hô, đại từ","Họ","Họ, tên người","Tên riêng","Bệnh tật, y tế","Tính cách, cảm xúc","Suy nghĩ, trí nhớ","Giác quan","Trạng thái, cảm giác"]],
   ["Ăn uống",["Món ăn","Rau củ","Trái cây","Cá, hải sản","Gia vị, đồ uống","Nấu nướng","Mùi vị"]],
   ["Đời sống",["Nhà cửa, đồ dùng","Quần áo, trang sức","Sinh hoạt hằng ngày","Lời nói, giao tiếp","Tiền bạc, buôn bán","Làm việc, sửa chữa","Nông nghiệp, chài lưới","Học hành, chữ nghĩa","Vui chơi, nghệ thuật","Lễ tết, tín ngưỡng","Giao thông, đi lại"]],
   ["Thiên nhiên",["Thời tiết, thiên nhiên","Địa lý, địa danh","Động vật","Chim","Côn trùng","Cây cỏ, hoa"]],
