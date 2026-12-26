@@ -563,7 +563,9 @@ function viewWord(han,py){
   const prons=[]; if(w.pyd&&w.pyd!==w.py) prons.push(["Đổi dấu",pyHtml(w.pyd)]); if(w.boi) prons.push(["Bồi",esc(w.boi)]); if(w.boi0) prons.push(["Bồi gốc",esc(w.boi0)]);
   const sameAm=words.filter(x=>x!==w&&x.idx&&x.idx===w.idx);
   const withChar=w.han&&[...w.han].length<=2?words.filter(x=>x!==w&&x.han&&x.han!==w.han&&x.han.includes(w.han)):[];
-  const sees=[...new Set(w.senses.flatMap(s=>(s.see||"").split(/[;；\n]+/).map(x=>x.trim()).filter(Boolean)))];
+  // "Xem thêm": lấy chữ Hán trong ô, tra thẳng trong từ điển để hiện âm Tiều + nghĩa (bỏ phần pinyin Phổ Thông)
+  const seeHan=[...new Set(w.senses.flatMap(s=>String(s.see||"").match(/\p{Script=Han}+/gu)||[]))].filter(h=>h!==w.han);
+  const seeW=seeHan.flatMap(h=>{ const f=words.filter(x=>x.han===h); return f.length?f:[{han:h,missing:true}]; });
   V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><button class="btn" id="cp" type="button">${ico("link")}Chép link</button></div>
     <div class="detail">
       <div class="hero"><div class="big${[...(w.han||"")].length>=3?" long":""}">${esc(w.han||"—")}</div><div class="py">${pyHtml(w.py)}</div>
@@ -572,13 +574,16 @@ function viewWord(han,py){
       <div class="sec dmain"><h2 class="h2">${w.senses.length>1?w.senses.length+" nghĩa":"Nghĩa"}</h2>
         ${w.senses.some(s=>s.exTc||s.exVi)?exBar():""}
         <div class="senses">${w.senses.map((s,i)=>`<article class="sense"><div class="sh">${w.senses.length>1?`<span class="num">${i+1}</span>`:""}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-            ${(()=>{ const ms=splitMean(s.vi1); return ms.length>1?`<ol class="mlist">${ms.map((m,j)=>`<li><i>${String.fromCharCode(97+j)}</i><span>${esc(m)}</span></li>`).join("")}</ol>`:`<div class="m">${esc(s.vi1||"—")}</div>`; })()}
+            ${(()=>{ const ms=splitMean(s.vi1); return ms.length>1?`<ol class="mlist">${ms.map((m,j)=>`<li><i>${String.fromCharCode(97+j)}</i><span>${esc(m)}</span></li>`).join("")}</ol>`:(s.vi1?`<div class="m">${esc(s.vi1)}</div>`:(()=>{ const h=(String(s.see||"").match(/\p{Script=Han}+/u)||[])[0], t=h&&words.find(x=>x.han===h&&x.mean);
+              return t?`<div class="m">Như <a href="${wordHref(t)}" style="color:var(--primary-deep)"><span class="han">${esc(t.han)}</span> ${pyHtml(t.py)}</a>: ${esc(t.mean)}</div>`:`<div class="m">—</div>`; })()); })()}
             ${s.vi2?`<div class="alt2">Cũng nói: ${esc(s.vi2)}</div>`:""}
             ${(()=>{ const zs=splitMean(s.zh); return zs.length?`<div class="zhs">${zs.map(z=>`<span>${esc(z)}</span>`).join("")}</div>`:""; })()}
             <div style="display:flex;gap:6px;flex-wrap:wrap">${s.pos?`<span class="tag">${esc(s.pos)}</span>`:""}${s.cls?`<span class="tag gray">Lượng từ <span class="han">${esc(s.cls)}</span></span>`:""}</div></div></div>
           ${examplesHtml(s,w)}
           ${s.note?`<div class="note"><b>Ghi chú</b><span>${esc(s.note)}</span></div>`:""}</article>`).join("")}</div>
-        ${sees.length?`<section class="sec"><h2 class="h2">Xem thêm</h2><div class="links">${sees.map(x=>`<a href="#?q=${encodeURIComponent(x.split("/")[0].trim())}">${esc(x)}</a>`).join("")}</div></section>`:""}
+        ${seeW.length?`<section class="sec"><h2 class="h2">Xem thêm</h2><div class="side"><div class="mini">${seeW.map(x=>x.missing
+          ?`<a href="#?q=${encodeURIComponent(x.han)}"><span class="h">${esc(x.han)}</span><span class="tx"><span>Chưa có trong từ điển · bấm để tra</span></span></a>`
+          :`<a href="${wordHref(x)}"><span class="h">${esc(x.han)}</span><span class="tx"><b>${pyHtml(x.py)}${x.boi?` <span class="muted" style="font-weight:500">${esc(x.boi)}</span>`:""}</b><span>${esc(x.mean)}</span></span></a>`).join("")}</div></div></section>`:""}
       </div>
       <aside class="side">
         ${withChar.length?`<section class="sec"><h2 class="h2">Từ có chữ <span class="han">${esc(w.han)}</span> <span class="muted" style="font-weight:500;font-size:.9rem">· ${withChar.length}</span></h2>${miniList(withChar.slice(0,12))}${withChar.length>12?`<a class="btn" style="margin-top:10px" href="#?q=${encodeURIComponent(w.han)}">Xem tất cả</a>`:""}</section>`:""}
