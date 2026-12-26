@@ -1,5 +1,5 @@
 // Mạng trước, bộ nhớ đệm sau: luôn lấy dữ liệu mới nhất khi có mạng, vẫn mở được khi mất mạng.
-const CACHE = "tdt-v1";
+const CACHE = "tdt-v2";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {

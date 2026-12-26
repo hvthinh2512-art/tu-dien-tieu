@@ -61,6 +61,45 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .today .lb{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .today .py{font-weight:700;font-size:1.1rem}
 .today .mn{font-size:1.05rem}
+.hlinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted)}
+.hlinks a{font-family:var(--f-han);font-size:1.15rem;min-width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.hlinks a:hover{border-color:var(--primary);color:var(--primary-deep)}
+/* mục lục: thanh chuyển */
+.seg{display:flex;gap:4px;background:var(--surface);border-radius:14px;padding:4px;align-self:flex-start;max-width:100%;overflow-x:auto}
+.seg a{padding:8px 16px;border-radius:10px;font-weight:600;font-size:.92rem;color:var(--muted);white-space:nowrap}
+.seg a.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow-sm)}
+/* Hán tự */
+.mizi{--m:150px;width:var(--m);height:var(--m);flex:none;border:1.6px solid var(--seal);border-radius:4px;display:grid;place-items:center;font-family:var(--f-han);font-size:calc(var(--m)*.72);line-height:1;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg stroke='%23b5342a' stroke-opacity='.38' stroke-width='.6' stroke-dasharray='2.2 2' fill='none' vector-effect='non-scaling-stroke'%3E%3Cpath d='M0 50H100M50 0V100M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+.mizi.sm{--m:64px}
+.chu{display:flex;flex-direction:column;gap:18px}
+.hhero{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.hhero .info{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
+.hhero .rd{font-size:1.5rem;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 14px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:.98rem}
+.kv dt{color:var(--muted);font-size:.86rem;padding-top:2px}
+.kv dd{margin:0}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.htile{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
+.htile:hover{border-color:var(--primary);box-shadow:var(--shadow-sm)}
+.htile .c{font-family:var(--f-han);font-size:2.2rem;line-height:1.15}
+.htile .r{font-size:.82rem;font-weight:700}
+.htile .v{font-size:.74rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:14px}
+.rdcard .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rdcard .hd .big{font-size:1.6rem;font-weight:700}
+.rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rgrid div{padding:8px 4px;text-align:center;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.rgrid div:first-child{border-left:0}
+.rgrid small{font-size:.72rem;color:var(--muted);line-height:1.2}
+.rgrid b{font-size:1.02rem}
+.rgrid .diff b{color:var(--seal)}
+.homo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.homo a{font-family:var(--f-han);font-size:1.2rem;padding:2px 8px;border-radius:8px;background:var(--surface)}
+.homo a:hover{background:var(--primary-soft)}
+.pwl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 14px;align-items:baseline;font-size:.95rem}
+.pwl .h{font-family:var(--f-han);font-size:1.12rem}
+.pwl .p{color:var(--primary-deep);font-weight:500}
+@media (max-width:560px){.pwl{grid-template-columns:auto minmax(0,1fr)}.pwl .v{grid-column:1/-1;margin:-4px 0 4px;color:var(--muted)}}
 .exbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
 .exbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
 .exbar button[aria-pressed="false"]{opacity:.45;text-decoration:line-through;background:var(--surface)}
@@ -97,7 +136,7 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 /* bottom bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(253,252,249,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-.bar nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bar nav{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .bar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--muted);font-size:.72rem;font-weight:600;text-align:center;line-height:1.2}
 .bar a .pill{width:52px;height:30px;border-radius:999px;display:grid;place-items:center;transition:background .15s}
 .bar a.on{color:var(--primary-deep)}
@@ -270,8 +309,14 @@ details.help code{background:#fff;border-radius:6px;padding:1px 6px}
 <script>
 (() => {
 // Dữ liệu: tu-dien.xlsx là bản gốc. tu-dien.json là bản gọn để trang tải nhanh, được tạo lại mỗi lần quản trị viên đăng dữ liệu.
-const DATA_FILE="tu-dien.xlsx", JSON_FILE="tu-dien.json", ADMIN_FILE="admin.json";
-const FIELDS=[["idx","Mục lục"],["han","Tiếng Tiều"],["py","Phiên âm chuẩn"],["pyd","Phiên âm đã đổi dấu"],
+const DATA_FILE="tu-dien.xlsx", JSON_FILE="tu-dien.json", ADMIN_FILE="admin.json", HAN_FILE="han-tu.json";
+// Sheet "Tra Hán tự"
+const HFIELDS=[["jian","Giản thể"],["fan","Phồn thể"],["hv","Âm Hán Việt"],["vi","Nghĩa tiếng Việt"],["viTc","Nghĩa tiếng Tiều"],["cz","Triều Châu"],["st","Sán Đầu"],
+  ["jy","Yết Dương"],["cy","Triều Dương"],["ch","Trừng Hải"],["loai","Loại âm"],["muc","Mức dùng"],["muon","Mượn âm của chữ"],["pw","Phối từ"],["pwPy","Phiên âm phối từ"],
+  ["pwVi","Nghĩa phối từ"],["zh","Nghĩa ghi chú (tiếng Trung)"],["ex","Ví dụ (âm Triều Châu)"]];
+const HKEYS=HFIELDS.map(f=>f[0]);
+const REGIONS=[["cz","Triều Châu"],["st","Sán Đầu"],["jy","Yết Dương"],["cy","Triều Dương"],["ch","Trừng Hải"]];
+const FIELDS=[["idx","Mục lục"],["han","Tiếng Tiều"],["han2","Tiếng Tiều (cách viết 2)"],["py","Phiên âm chuẩn"],["py2","Phiên âm chuẩn (cách đọc 2)"],["pyd","Phiên âm đã đổi dấu"],
   ["boi","Phiên âm bồi đã đổi dấu"],["boi0",""],["vi1","Nghĩa tiếng Việt 1"],["vi2","Nghĩa tiếng Việt 2"],
   ["zh","Tiếng Trung Phổ Thông"],["pos","Từ loại"],["cls","Lượng từ"],["exTc","Ví dụ tiếng Tiều"],["exPy","Phiên âm chuẩn ví dụ"],
   ["exBoi","Phiên âm bồi ví dụ"],["exVi","Dịch nghĩa ví dụ"],["exZh","Ví dụ bằng tiếng Phổ Thông"],["see","Xem thêm"],["note","Ghi chú"]];
@@ -284,6 +329,7 @@ const ICON={
   tieu:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14v6M14 17h6"/>',
   viet:'<path d="M4 19 9 5l5 14M5.8 14h6.4"/><path d="M15.5 19v-6.5a2.5 2.5 0 0 1 5 0V19M15.5 15.5h5"/>',
   tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
+  han:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><text x="12" y="16.6" text-anchor="middle" font-size="12.5" font-weight="700" font-family="serif" style="fill:currentColor;stroke:none">字</text>',
   lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   back:'<path d="M15 18l-6-6 6-6"/>', right:'<path d="M9 6l6 6-6 6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
   link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -328,7 +374,7 @@ function build(list){
     const key=(e.han||"")+"|"+(e.py||"").replace(/\s+/g," ").trim();
     let w=byKey.get(key);
     if(!w){ w={key,han:e.han,py:e.py,pyd:e.pyd,boi:e.boi,boi0:e.boi0,idx:e.idx||"",order:i,senses:[]}; byKey.set(key,w); words.push(w); }
-    for(const k of ["pyd","boi","boi0","idx"]) if(!w[k]&&e[k]) w[k]=e[k];
+    for(const k of ["pyd","boi","boi0","idx","han2","py2"]) if(!w[k]&&e[k]) w[k]=e[k];
     w.senses.push(e);
   });
   for(const w of words){
@@ -338,13 +384,13 @@ function build(list){
     w.cats=cats; for(const c of cats){ if(!posMap.has(c)) posMap.set(c,[]); posMap.get(c).push(w); }
     // search index
     const segs=[]; w.senses.forEach(s=>[s.vi1,s.vi2].forEach(v=>String(v||"").split(/[,;]/).forEach(x=>{ const t=toks(x); if(t.length) segs.push(t); })));
-    const pyT=[w.py,w.pyd].filter(Boolean).map(toks), boiT=[w.boi,w.boi0].filter(Boolean).map(toks);
+    const pyT=[w.py,w.pyd,w.py2].filter(Boolean).map(toks), boiT=[w.boi,w.boi0].filter(Boolean).map(toks);
     w.exi=[]; w.senses.forEach(s=>{ const tc=splitEx(s.exTc), ps=splitEx(s.exPy), bo=splitEx(s.exBoi), vi=splitEx(s.exVi), zh=splitEx(s.exZh), n=Math.max(tc.length,vi.length,ps.length);
       const at=(a,i)=>(a.length===n?a[i]:"")||"";
       for(let i=0;i<n;i++){ const v=at(vi,i), t=at(tc,i), p=at(ps,i).replace(/~/g,w.py||""), b=at(bo,i).replace(/~/g,w.boi||""); if(!v&&!t&&!p) continue;
         w.exi.push({tc:t.replace(/~/g,w.han||""),ps:p,bo:b,vi:v,zh:at(zh,i),t:toks(v),pt:toks(p),bt:toks(b)}); } });
     w.ix={vi:segs, py:pyT, boi:boiT,
-      han:w.han||"", zh:w.senses.map(s=>s.zh||"").join(" ")};
+      han:w.han||"", han2:w.han2||"", zh:w.senses.map(s=>s.zh||"").join(" ")};
   }
   $("count").textContent=words.length.toLocaleString("vi-VN")+" từ";
 }
@@ -362,7 +408,8 @@ function search(qRaw){
   const out=[];
   if(isHan(q)){
     for(const w of words){ let sc=0; const h=w.ix.han;
-      if(h===q) sc=100; else if(h.startsWith(q)) sc=70; else if(h.includes(q)) sc=45; else if(w.ix.zh.includes(q)) sc=20;
+      const h2=w.ix.han2;
+      if(h===q||h2===q) sc=100; else if(h.startsWith(q)||h2.startsWith(q)) sc=70; else if(h.includes(q)||h2.includes(q)) sc=45; else if(w.ix.zh.includes(q)) sc=20;
       if(sc) out.push([sc,w]); }
   } else {
     const qt=toks(q); if(!qt.length) return [];
@@ -588,7 +635,7 @@ function viewWord(han,py){
   if(!w){ V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button></div>
     <div class="empty"><div class="han">無</div><b>Không tìm thấy từ này</b><a class="btn primary" href="#?q=${encodeURIComponent(han)}">Tra “${esc(han)}”</a></div>`; $("bk").onclick=goBack; return; }
   document.title=`${w.han} ${w.py} · Từ điển Tiếng Tiều`;
-  const prons=[]; if(w.pyd&&w.pyd!==w.py) prons.push(["Đổi dấu",pyHtml(w.pyd)]); if(w.boi) prons.push(["Bồi",esc(w.boi)]); if(w.boi0) prons.push(["Bồi gốc",esc(w.boi0)]);
+  const prons=[]; if(w.py2) prons.push(["Cách đọc 2",pyHtml(w.py2)]); if(w.pyd&&w.pyd!==w.py) prons.push(["Đổi dấu",pyHtml(w.pyd)]); if(w.boi) prons.push(["Bồi",esc(w.boi)]); if(w.boi0) prons.push(["Bồi gốc",esc(w.boi0)]);
   const sameAm=words.filter(x=>x!==w&&x.idx&&x.idx===w.idx);
   const withChar=w.han&&[...w.han].length<=2?words.filter(x=>x!==w&&x.han&&x.han!==w.han&&x.han.includes(w.han)):[];
   // "Xem thêm": lấy chữ Hán trong ô, tra thẳng trong từ điển để hiện âm Tiều + nghĩa (bỏ phần pinyin Phổ Thông)
@@ -596,9 +643,10 @@ function viewWord(han,py){
   const seeW=seeHan.flatMap(h=>{ const f=words.filter(x=>x.han===h); return f.length?f:[{han:h,missing:true}]; });
   V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><button class="btn" id="cp" type="button">${ico("link")}Chép link</button></div>
     <div class="detail">
-      <div class="hero"><div class="big${[...(w.han||"")].length>=3?" long":""}">${esc(w.han||"—")}</div><div class="py">${pyHtml(w.py)}</div>
+      <div class="hero"><div class="big${[...(w.han||"")].length>=3?" long":""}">${esc(w.han||"—")}</div>${w.han2?`<div class="alt2">Cũng viết: <span class="han" style="font-size:1.25rem;color:var(--ink)">${esc(w.han2)}</span></div>`:""}<div class="py">${pyHtml(w.py)}</div>
         ${prons.length?`<div class="prons">${prons.map(([l,v])=>`<div class="p"><small>${l}</small><b>${v}</b></div>`).join("")}</div>`:""}
-        ${w.idx?`<a class="tag" href="#am-tieu?dau=${encodeURIComponent(w.ini)}&am=${encodeURIComponent(w.idx)}"><span>Mục lục: ${pyHtml(w.idx)}</span></a>`:""}</div>
+        ${w.idx?`<a class="tag" href="#am-tieu?dau=${encodeURIComponent(w.ini)}&am=${encodeURIComponent(w.idx)}"><span>Mục lục: ${pyHtml(w.idx)}</span></a>`:""}
+        ${(()=>{ const cs=[...new Set([...(w.han||"")+(w.han2||"")].filter(c=>isHan(c)))]; return cs.length?`<div class="hlinks"><span>Tra Hán tự:</span>${cs.map(c=>`<a href="#chu/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}</div>`:""; })()}</div>
       <div class="sec dmain"><h2 class="h2">${w.senses.length>1?w.senses.length+" nghĩa":"Nghĩa"}</h2>
         ${w.senses.some(s=>s.exTc||s.exVi)?exBar():""}
         <div class="senses">${w.senses.map((s,i)=>`<article class="sense"><div class="sh">${w.senses.length>1?`<span class="num">${i+1}</span>`:""}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
@@ -622,6 +670,113 @@ function viewWord(han,py){
   if(navigator.share&&isMobile) $("cp").innerHTML=ico("link")+"Chia sẻ";
   $("cp").onclick=async()=>{ if(navigator.share&&isMobile){ try{ await navigator.share({title:document.title,text:`${w.han} ${w.py}: ${w.mean}`,url:location.href}); }catch{} return; }
     try{ await navigator.clipboard.writeText(location.href); toast("Đã chép link"); }catch{ toast(location.href); } };
+}
+
+// ---------- Hán tự: tra chữ, giọng 5 vùng, phối từ ----------
+let HAN=null, HANF=new Map(), hanList=[], hanRaw=null, hanBySyl=new Map(), hanLoading=null;
+const mucRank=m=>{ const t=String(m||""); const d=parseInt(t,10); return d?d:(/tùy/.test(t)?2.5:9); };
+const LOAI={"bạch":"Âm bạch (nói)","văn":"Âm văn (đọc sách)","tục":"Âm tục"};
+const splitLines=v=>String(v||"").split(/\r?\n/).map(x=>x.trim());
+function buildHan(rows){
+  hanRaw=rows; HAN=new Map(); HANF=new Map(); hanList=[]; hanBySyl=new Map();
+  rows.forEach((r,i)=>{ const c=r.jian; if(!c) return; let o=HAN.get(c);
+    if(!o){ o={c,fan:r.fan,hv:r.hv,vi:r.vi,order:i,rds:[]}; HAN.set(c,o); hanList.push(o); }
+    for(const k of ["fan","hv","vi"]) if(!o[k]&&r[k]) o[k]=r[k];
+    const pw=splitLines(r.pw), py=splitLines(r.pwPy), pv=splitLines(r.pwVi);
+    o.rds.push({...r, cz:norm(r.cz), words:pw.map((h,j)=>({h,p:py[j]||"",v:pv[j]||""})).filter(x=>x.h)});
+    if(r.fan) for(const f of [...r.fan]) if(isHan(f)&&f!==c&&!HANF.has(f)) HANF.set(f,c); });
+  for(const o of hanList){ o.rank=Math.min(...o.rds.map(r=>mucRank(r.muc))); o.main=o.rds.find(r=>r.cz)?.cz||"";
+    for(const r of o.rds) if(r.cz){ if(!hanBySyl.has(r.cz)) hanBySyl.set(r.cz,new Set()); hanBySyl.get(r.cz).add(o); } }
+}
+function loadHan(){ return hanLoading||(hanLoading=(async()=>{ const r=await fetch(HAN_FILE+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error("chưa có dữ liệu Hán tự");
+  const j=await r.json(); buildHan(j.rows.map(a=>{ const e={}; j.fields.forEach((k,i)=>e[k]=clean(a[i])); return e; })); })().catch(e=>{ hanLoading=null; throw e; })); }
+function needHan(){ if(HAN) return false; V.innerHTML=`<div class="loading">Đang tải dữ liệu Hán tự…</div>`;
+  loadHan().then(()=>render(false)).catch(err=>{ V.innerHTML=`<div class="msg err">Không tải được dữ liệu Hán tự: ${esc(err.message)}.</div>`; }); return true; }
+const findChar=c=>HAN.get(c)||HAN.get(HANF.get(c));
+const byRank=(a,b)=>a.rank-b.rank||a.order-b.order;
+const tileHtml=(o,rd)=>`<a class="htile" href="#chu/${encodeURIComponent(o.c)}"><span class="c">${esc(o.c)}</span><span class="r">${pyHtml(rd||o.main)}</span><span class="v">${esc(o.hv||"")}</span></a>`;
+const sylGroup=s=>{ const i=initialOf(s); if(i) return i; if(/^(ng|m)h?\d*$/.test(fold(s))) return "v:Ng"; return "v:"+((s[0]||"?").toUpperCase()); };
+const HREC="tdt_hrecent";
+const getHRec=()=>{ try{ return JSON.parse(localStorage.getItem(HREC)||"[]"); }catch{ return []; } };
+const pushHRec=c=>{ try{ localStorage.setItem(HREC,JSON.stringify([c,...getHRec().filter(x=>x!==c)].slice(0,16))); }catch{} };
+
+function searchHan(q){
+  q=q.trim(); if(!q) return null;
+  if(isHan(q)){ const cs=[...new Set([...q].filter(isHan))]; return {han:cs.map(c=>({c,o:findChar(c)}))}; }
+  const qt=toks(q); if(!qt.length) return {groups:[]};
+  const rd=[], hv=[], vi=[], nq=norm(q);
+  for(const o of hanList){
+    const hit=qt.length===1&&o.rds.find(r=>REGIONS.some(([k])=>r[k]&&pyEq(qt[0],norm(r[k]))));
+    if(hit){ rd.push({o,r:REGIONS.map(([k])=>norm(hit[k])).find(x=>pyEq(qt[0],x))}); continue; }
+    if(String(o.hv||"").split(/\s*[,;，]\s*/).some(x=>norm(x)===nq)){ hv.push({o}); continue; }
+    if(phrase(toks(o.vi),qt,same)>=0) vi.push({o}); }
+  const srt=a=>a.sort((x,y)=>byRank(x.o,y.o));
+  return {groups:[["Âm Tiều",srt(rd)],["Âm Hán Việt",srt(hv)],["Nghĩa tiếng Việt",srt(vi)]].filter(g=>g[1].length)};
+}
+function viewHanTu(params){
+  if(needHan()) return;
+  V.innerHTML=`<div><h1 class="h1">Tra Hán tự</h1><div class="muted">${hanList.length.toLocaleString("vi-VN")} chữ · giọng Triều Châu, Sán Đầu, Yết Dương, Triều Dương, Trừng Hải</div></div>
+    <div class="sticky"><label class="sbox">${ico("search")}<input id="hq" type="search" enterkeyhint="search" placeholder="Nhập chữ Hán, âm Tiều (ngam5) hoặc âm Hán Việt (nham)" autocomplete="off" aria-label="Tra Hán tự" value="${esc(params.get("q")||"")}">
+    <button type="button" class="clear" id="hqx" aria-label="Xoá">${ico("x")}</button></label></div><div id="hres"></div>`;
+  const q=$("hq");
+  const run=()=>{ const s=q.value.trim(), box=$("hres"); $("hqx").hidden=!s;
+    if(!s){ box.innerHTML=hanBrowse(params); bindData(box); return; }
+    const r=searchHan(s);
+    if(r.han){ const f=r.han.filter(x=>x.o);
+      if(f.length===1&&r.han.length===1){ box.innerHTML=chuHtml(f[0].o); pushHRec(f[0].o.c); bindData(box); return; }
+      box.innerHTML=(f.length?`<div class="hgrid">${f.map(x=>tileHtml(x.o)).join("")}</div>`:"")+(r.han.some(x=>!x.o)?`<div class="msg warn" style="margin-top:12px">Chưa có trong bảng Hán tự: ${r.han.filter(x=>!x.o).map(x=>esc(x.c)).join(" ")}</div>`:""); return; }
+    if(!r.groups.length){ box.innerHTML=`<div class="empty"><div class="han">無</div><b>Không tìm thấy “${esc(s)}”</b><span>Gõ chữ Hán, âm Tiều như <b>ngam5</b>, <b>ngam</b>, hoặc âm Hán Việt như <b>nham</b>.</span></div>`; return; }
+    box.innerHTML=r.groups.map(([t,a])=>`<section class="sec" style="margin-bottom:22px"><h2 class="h2" style="margin-bottom:10px">${t} <span class="muted" style="font-weight:500;font-size:.9rem">· ${a.length.toLocaleString("vi-VN")} chữ</span></h2><div class="hgrid">${a.slice(0,240).map(x=>tileHtml(x.o,x.r)).join("")}</div>${a.length>240?`<div class="muted" style="margin-top:8px">Hiện 240 chữ đầu.</div>`:""}</section>`).join("");
+  };
+  function bindData(box){ box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); }); }
+  let t; q.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(()=>{ run(); setHashQuiet("#han-tu"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"")); },160); });
+  $("hqx").onclick=()=>{ q.value=""; setHashQuiet("#han-tu"); run(); q.focus(); };
+  run();
+}
+// Duyệt chữ theo âm Triều Châu: âm đầu → vần → chữ (chia theo thanh)
+function hanBrowse(params){
+  const groups=new Map();
+  for(const [syl,set] of hanBySyl){ const g=sylGroup(syl); if(!groups.has(g)) groups.set(g,new Map()); const rh=syl.replace(/\d+$/,""); const m=groups.get(g);
+    if(!m.has(rh)) m.set(rh,[]); m.get(rh).push([syl,set]); }
+  const cons=[...groups.keys()].filter(k=>!k.startsWith("v:")).sort((a,b)=>a.localeCompare(b));
+  const vows=[...groups.keys()].filter(k=>k.startsWith("v:")).sort((a,b)=>{ const x=VOW_ORDER.indexOf(a.slice(2)),y=VOW_ORDER.indexOf(b.slice(2)); return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b); });
+  let g=params.get("dau"); if(!groups.has(g)) g=cons[0]||vows[0];
+  const rhs=[...groups.get(g).keys()].sort((a,b)=>a.localeCompare(b,"vi")); let am=params.get("am"); if(!rhs.includes(am)) am=rhs[0];
+  const cnt=k=>{ let n=0; for(const a of groups.get(k).values()) for(const [,set] of a) n+=set.size; return n; };
+  const href=(d,a)=>"#han-tu?dau="+encodeURIComponent(d)+(a?"&am="+encodeURIComponent(a):"");
+  const btn=k=>`<button type="button" data-h="${href(k)}" class="${k===g?"on":""}">${esc(amLabel(k))}<small>${cnt(k)}</small></button>`;
+  const tones=(groups.get(g).get(am)||[]).slice().sort((a,b)=>a[0].localeCompare(b[0],"vi",{numeric:true}));
+  const rec=getHRec();
+  return `${rec.length?`<section class="sec" style="margin-bottom:18px"><div class="lbl">Tra gần đây</div><div class="homo">${rec.map(c=>`<a href="#chu/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}</div></section>`:""}
+    <section class="sec"><div class="lbl">Duyệt theo âm Triều Châu · Phụ âm đầu</div><div class="keys">${cons.map(btn).join("")}</div></section>
+    <section class="sec" style="margin-top:14px"><div class="lbl">Nguyên âm đầu</div><div class="keys">${vows.map(btn).join("")}</div></section>
+    <section class="sec" style="margin-top:14px"><div class="lbl">Vần bắt đầu bằng ${esc(amLabel(g))}</div><div class="chips">${rhs.map(k=>`<button type="button" data-h="${href(g,k)}" class="${k===am?"on":""}">${esc(capW(k))}</button>`).join("")}</div></section>
+    ${tones.map(([syl,set])=>`<section class="sec" style="margin-top:18px"><h2 class="h2" style="margin-bottom:10px">${pyHtml(capW(syl))} <span class="muted" style="font-weight:500;font-size:.9rem">· ${set.size} chữ</span></h2><div class="hgrid">${[...set].sort(byRank).map(o=>tileHtml(o,syl)).join("")}</div></section>`).join("")}`;
+}
+function chuHtml(o){
+  const rds=[...new Set(o.rds.map(r=>r.cz).filter(Boolean))];
+  const inDict=words.filter(w=>(w.han||"").includes(o.c)||(w.han2||"").includes(o.c)||(o.fan&&(w.han||"").includes(o.fan))).sort((a,b)=>[...(a.han||"")].length-[...(b.han||"")].length||a.order-b.order);
+  return `<div class="chu"><div class="hhero"><div class="mizi">${esc(o.c)}</div><div class="info">
+      <div class="rd">${rds.map(x=>`<span>${pyHtml(x)}</span>`).join("<span class='muted'>·</span>")}</div>
+      <dl class="kv">${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.hv?`<dt>Hán Việt</dt><dd><b>${esc(o.hv)}</b></dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
+    ${o.rds.map((r,i)=>{ const homo=r.cz?[...(hanBySyl.get(r.cz)||[])].filter(x=>x!==o).sort(byRank).slice(0,30):[];
+      return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
+        ${r.viTc?`<div><b>${esc(r.viTc)}</b></div>`:""}
+        <div class="rgrid">${REGIONS.map(([k,l])=>`<div class="${r[k]&&norm(r[k])!==r.cz?"diff":""}"><small>${l}</small><b>${r[k]?pyHtml(norm(r[k])):"—"}</b></div>`).join("")}</div>
+        ${homo.length?`<div class="homo"><span class="lbl" style="margin:0 4px 0 0">Đồng âm</span>${homo.map(x=>`<a href="#chu/${encodeURIComponent(x.c)}" title="${esc(x.hv||"")}">${esc(x.c)}</a>`).join("")}</div>`:""}
+        ${r.words.length?`<div><div class="lbl" style="margin-bottom:8px">Phối từ · ${r.words.length}</div><div class="pwl">${r.words.map(x=>`<a class="h" href="#?q=${encodeURIComponent(x.h)}">${esc(x.h)}</a><span class="p">${pyHtml(x.p)}</span><span class="v">${esc(x.v)}</span>`).join("")}</div></div>`:""}
+        ${r.ex?`<div class="note"><b>Ví dụ</b><span>${esc(r.ex)}</span></div>`:""}
+        ${r.zh?`<div class="note"><b>Ghi chú</b><span class="han">${esc(r.zh)}</span></div>`:""}</section>`; }).join("")}
+    <section class="sec"><h2 class="h2">Trong từ điển có chữ <span class="han">${esc(o.c)}</span> <span class="muted" style="font-weight:500;font-size:.9rem">· ${inDict.length} từ</span></h2>
+      ${inDict.length?`<div class="side">${miniList(inDict.slice(0,20))}</div>${inDict.length>20?`<a class="btn" style="margin-top:10px" href="#?q=${encodeURIComponent(o.c)}">Xem tất cả ${inDict.length} từ</a>`:""}`:`<div class="muted">Chưa có từ nào.</div>`}</section></div>`;
+}
+function viewChu(c){
+  if(needHan()) return;
+  const o=findChar(c);
+  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><a class="btn" href="#han-tu">${ico("search")}Tra chữ khác</a></div>
+    ${o?chuHtml(o):`<div class="empty"><div class="han">${esc(c)}</div><b>Chữ này chưa có trong bảng Hán tự</b><a class="btn primary" href="#?q=${encodeURIComponent(c)}">Tra “${esc(c)}” trong từ điển</a></div>`}`;
+  if(o){ document.title=`${o.c} ${o.main} · Hán tự · Từ điển Tiếng Tiều`; pushHRec(o.c); }
+  $("bk").onclick=goBack;
 }
 
 // ---------- admin: password-protected import / export ----------
@@ -680,10 +835,21 @@ function parseWorkbook(wb){
   }
   return out;
 }
-function workbookBytes(rows){
+// Sheet "Tra Hán tự": tìm theo dòng tiêu đề (Giản thể + Triều Châu)
+const HALIAS={}; HFIELDS.forEach(([k,h])=>HALIAS[fold(h).replace(/\s+/g,"")]=k);
+function parseHan(wb){
+  for(const name of wb.SheetNames){ const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",raw:false,blankrows:false}); if(!rows.length) continue;
+    const m=rows[0].map(h=>HALIAS[fold(h).replace(/\s+/g,"")]); if(!m.includes("jian")||!m.includes("cz")) continue;
+    const out=[]; for(let i=1;i<rows.length;i++){ const e={}; HKEYS.forEach(k=>e[k]=""); m.forEach((k,j)=>{ if(k) e[k]=clean(rows[i][j]); }); if(e.jian) out.push(e); }
+    return out; }
+  return null;
+}
+const hanJsonBytes=rows=>te.encode(JSON.stringify({v:1,fields:HKEYS,rows:rows.map(e=>{ const a=HKEYS.map(k=>e[k]||""); while(a.length&&!a[a.length-1]) a.pop(); return a; })}));
+function workbookBytes(rows,hrows){
   const ws=XLSX.utils.aoa_to_sheet([FIELDS.map(f=>f[1]),...rows.map(e=>KEYS.map(k=>e[k]||""))]);
   ws["!cols"]=FIELDS.map(([k])=>({wch:["exTc","exPy","exBoi","exVi","exZh","note"].includes(k)?40:16}));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Tu dien");
+  if(hrows&&hrows.length){ const hs=XLSX.utils.aoa_to_sheet([HFIELDS.map(f=>f[1]),...hrows.map(e=>HKEYS.map(k=>e[k]||""))]); XLSX.utils.book_append_sheet(wb,hs,"Tra Hán tự"); }
   return new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true}));
 }
 function jsonBytes(rows,xlsxBytes){ return te.encode(JSON.stringify({v:1,fields:KEYS,xlsxBytes,rows:rows.map(e=>{ const a=KEYS.map(k=>e[k]||""); while(a.length&&!a[a.length-1]) a.pop(); return a; })})); }
@@ -767,7 +933,7 @@ function adminPanel(){
   ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over");}));
   drop.addEventListener("drop",e=>handle(e.dataTransfer.files[0]));
   $("file").onchange=e=>handle(e.target.files[0]);
-  $("exAll").onclick=async()=>{ await loadXLSX(); saveFile(DATA_FILE,workbookBytes(entries)); };
+  $("exAll").onclick=async()=>{ await loadXLSX(); await loadHan().catch(()=>{}); saveFile(DATA_FILE,workbookBytes(entries,hanRaw)); };
   $("exTpl").onclick=async()=>{ await loadXLSX(); saveFile("mau-tu-dien-tieu.xlsx",workbookBytes([])); };
   document.querySelectorAll('input[name="mode"]').forEach(r=>r.onchange=plan);
   $("dlNew").onclick=()=>{ const p=plan(); if(p) saveFile(DATA_FILE,p.bytes); };
@@ -786,7 +952,7 @@ function adminPanel(){
   if(imp) showPrev();
 
   async function handle(f){ if(!f) return;
-    try{ await loadXLSX(); const buf=await f.arrayBuffer(); imp={name:f.name,rows:parseWorkbook(XLSX.read(buf,{type:"array"})),buf,isXlsx:/\.xlsx$/i.test(f.name)}; showPrev(); }
+    try{ await loadXLSX(); const buf=await f.arrayBuffer(); const wb=XLSX.read(buf,{type:"array"}); await loadHan().catch(()=>{}); imp={name:f.name,rows:parseWorkbook(wb),han:parseHan(wb),buf,isXlsx:/\.xlsx$/i.test(f.name)}; showPrev(); }
     catch(err){ toast("Không đọc được file: "+(err.message||err)); } }
   function showPrev(){ $("prev").hidden=false; $("pubMsg").innerHTML=""; $("fname").textContent="File: "+imp.name; plan(); }
   function plan(){
@@ -797,10 +963,12 @@ function adminPanel(){
     $("stats").innerHTML=`<div class="stat"><b>${imp.rows.length.toLocaleString("vi-VN")}</b><span>dòng trong file</span></div><div class="stat good"><b>${fresh.length.toLocaleString("vi-VN")}</b><span>từ mới</span></div>
       <div class="stat"><b>${dup.toLocaleString("vi-VN")}</b><span>đã có sẵn</span></div><div class="stat"><b>${(mode==="add"?entries.length+fresh.length:imp.rows.length).toLocaleString("vi-VN")}</b><span>dòng sau cập nhật</span></div>`;
     let result,bytes;
-    if(mode==="add"){ result=entries.concat(fresh); bytes=fresh.length?workbookBytes(result):null; }
-    else { result=imp.rows; bytes=imp.isXlsx?new Uint8Array(imp.buf):workbookBytes(result); }
+    const hrows=imp.han||hanRaw; // file mới có sheet Tra Hán tự thì dùng, không thì giữ bảng Hán tự đang có
+    if(mode==="add"){ result=entries.concat(fresh); bytes=(fresh.length||imp.han)?workbookBytes(result,hrows):null; }
+    else { result=imp.rows; bytes=workbookBytes(result,hrows); }
     $("sum").innerHTML = mode==="add" ? (fresh.length?`<div class="msg ok">Sẽ thêm <b>${fresh.length}</b> dòng mới.</div>`:`<div class="msg warn">File không có từ mới. Nếu bạn đã sửa các từ cũ, chọn <b>Thay toàn bộ bằng file này</b>.</div>`)
       : (lost.length?`<div class="msg warn"><b>${lost.length}</b> dòng đang có sẽ bị mất vì không có trong file, ví dụ: ${lost.slice(0,5).map(e=>esc(e.han||e.py)).join(", ")}${lost.length>5?"…":""}</div>`:`<div class="msg ok">File chứa đủ mọi dòng hiện có, thêm ${fresh.length} dòng mới.</div>`);
+    if(imp.han) $("sum").insertAdjacentHTML("beforeend",`<div class="msg ok" style="margin-top:10px">Có sheet <b>Tra Hán tự</b>: ${imp.han.length.toLocaleString("vi-VN")} dòng, sẽ thay bảng Hán tự hiện có.</div>`);
     $("newList").innerHTML = fresh.length?`<div class="sec"><div class="lbl">Từ mới${fresh.length>10?` (10 / ${fresh.length})`:""}</div><div class="mini">${fresh.slice(0,10).map(e=>`<div class="it"><span class="h">${esc(e.han||"—")}</span><span>${pyHtml(e.py)}</span><span class="v">${esc(e.vi1)}</span></div>`).join("")}</div></div>`:"";
     $("pub").disabled=!bytes; $("dlNew").disabled=!bytes;
     return bytes?{bytes,result,fresh,mode}:null;
@@ -813,6 +981,7 @@ function adminPanel(){
     try{
       const commit=await ghPut(admin.token,DATA_FILE,p.bytes,text);
       await ghPut(admin.token,JSON_FILE,jsonBytes(p.result,p.bytes.length),"Bản gọn: "+text);
+      if(imp.han){ await ghPut(admin.token,HAN_FILE,hanJsonBytes(imp.han),"Bảng Hán tự: "+text); buildHan(imp.han); }
       build(p.result); vnIndex=null; imp=null;
       msg.innerHTML=`<div class="msg ok"><b>Đã đăng.</b> Mọi người sẽ thấy dữ liệu mới sau khoảng 1–2 phút.${commit?.html_url?` <a href="${esc(commit.html_url)}" target="_blank" rel="noopener">Xem trên GitHub</a>`:""}</div>`;
       $("prev").hidden=true; $("file").value="";
@@ -854,7 +1023,9 @@ document.querySelectorAll(".fsz button").forEach(b=>b.onclick=()=>setFs(+b.datas
 setFs((()=>{ try{ return +localStorage.getItem("tdt_fs")||0; }catch{ return 0; } })());
 
 // ---------- router ----------
-const NAV=[["search","#","Tra cứu"],["tieu","#am-tieu","Âm Tiều"],["viet","#am-viet","Âm Việt"],["tag","#tu-loai","Từ loại"],["lock","#quan-tri","Quản trị"]];
+const NAV=[["search","#","Tra cứu"],["han","#han-tu","Hán tự"],["tieu","#muc-luc","Mục lục"],["lock","#quan-tri","Quản trị"]];
+const ML=[["am-tieu","Âm Tiều"],["am-viet","Âm Việt"],["tu-loai","Từ loại"]];
+const segHtml=cur=>`<nav class="seg" aria-label="Mục lục">${ML.map(([k,l])=>`<a href="#${k}" class="${k===cur?"on":""}">${l}</a>`).join("")}</nav>`;
 let navDepth=0;
 function goBack(){ if(navDepth>0) history.back(); else location.hash="#"; }
 function drawNav(active){ $("nav").innerHTML=NAV.map(([i,h,l])=>`<a class="${active===h?"on":""}" href="${h}"><span class="pill">${ico(i)}</span>${l}</a>`).join("");
@@ -864,9 +1035,11 @@ function render(resetScroll=true){
   const [path,qs=""]=location.hash.slice(1).split("?"), params=new URLSearchParams(qs);
   document.title="Từ điển Tiếng Tiều"; let active="#";
   if(path.startsWith("tu/")){ const [,h="",p=""]=path.split("/"); active=""; viewWord(decodeURIComponent(h),decodeURIComponent(p)); }
-  else if(path==="am-tieu"){ active="#am-tieu"; viewAmTieu(params); }
-  else if(path==="am-viet"){ active="#am-viet"; viewAmViet(params); }
-  else if(path==="tu-loai"){ active="#tu-loai"; viewTuLoai(params); }
+  else if(path==="muc-luc"){ let k="am-tieu"; try{ k=localStorage.getItem("tdt_ml")||k; }catch{} history.replaceState(null,"","#"+k); return render(resetScroll); }
+  else if(ML.some(([k])=>k===path)){ active="#muc-luc"; try{ localStorage.setItem("tdt_ml",path); }catch{}
+    ({"am-tieu":viewAmTieu,"am-viet":viewAmViet,"tu-loai":viewTuLoai})[path](params); V.insertAdjacentHTML("afterbegin",segHtml(path)); }
+  else if(path==="han-tu"){ active="#han-tu"; viewHanTu(params); }
+  else if(path.startsWith("chu/")){ active="#han-tu"; viewChu(decodeURIComponent(path.slice(4))); }
   else if(path==="quan-tri"){ active="#quan-tri"; viewAdmin(); }
   else viewTra(params);
   drawNav(active);
