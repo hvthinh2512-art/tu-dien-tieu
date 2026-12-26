@@ -61,6 +61,8 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .today .lb{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .today .py{font-weight:700;font-size:1.1rem}
 .today .mn{font-size:1.05rem}
+.today .bh.q4{font-size:3rem;line-height:1.1;text-align:center}
+@media (max-width:560px){.today{gap:14px;padding:16px}.today .bh{font-size:2.6rem}.today .bh.q4{font-size:2.3rem}}
 .hlinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted)}
 .hlinks a{font-family:var(--f-han);font-size:1.15rem;min-width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .hlinks a:hover{border-color:var(--primary);color:var(--primary-deep)}
@@ -71,6 +73,7 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 /* Hán tự */
 .mizi{--m:150px;width:var(--m);height:var(--m);flex:none;border:1.6px solid var(--seal);border-radius:4px;display:grid;place-items:center;font-family:var(--f-han);font-size:calc(var(--m)*.72);line-height:1;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg stroke='%23b5342a' stroke-opacity='.38' stroke-width='.6' stroke-dasharray='2.2 2' fill='none' vector-effect='non-scaling-stroke'%3E%3Cpath d='M0 50H100M50 0V100M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .mizi.sm{--m:64px}
+@media (max-width:560px){.mizi{--m:112px}.hhero{gap:16px;flex-wrap:nowrap}.hhero .info{min-width:0}.hhero .rd{font-size:1.3rem}.kv{gap:2px 10px;font-size:.94rem}.rdcard{padding:14px;gap:12px}}
 .chu{display:flex;flex-direction:column;gap:18px}
 .hhero{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
 .hhero .info{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
@@ -88,9 +91,13 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .rdcard .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .rdcard .hd .big{font-size:1.6rem;font-weight:700}
 .rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.rgrid div{padding:8px 4px;text-align:center;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.rgrid div{padding:8px 3px;text-align:center;border-left:1px solid var(--line);display:grid;grid-template-rows:2.5em auto;align-items:center;gap:2px}
 .rgrid div:first-child{border-left:0}
-.rgrid small{font-size:.72rem;color:var(--muted);line-height:1.2}
+.rgrid small{font-size:.72rem;color:var(--muted);line-height:1.2;align-self:center}
+.rgrid b{white-space:nowrap}
+.rnote{font-size:.8rem;color:var(--muted);margin-top:-6px}
+.rnote i{font-style:normal;color:var(--seal);font-weight:700}
+@media (max-width:560px){.rgrid b{font-size:.92rem}.rgrid small{font-size:.68rem}}
 .rgrid b{font-size:1.02rem}
 .rgrid .diff b{color:var(--seal)}
 .homo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -492,6 +499,9 @@ const setFilter=f=>{ try{ localStorage.setItem("tdt_filter",f); }catch{} };
 const RECENT_KEY="tdt_recent";
 const getRecent=()=>{ try{ return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); }catch{ return []; } };
 function pushRecent(q){ q=q.trim(); if(!q) return; const a=[q,...getRecent().filter(x=>x!==q)].slice(0,10); try{ localStorage.setItem(RECENT_KEY,JSON.stringify(a)); }catch{} }
+// Từ 4 chữ Hán: chia 2 dòng, mỗi dòng 2 chữ cho cân
+const han22=h=>{ const a=[...(h||"")]; return a.length===4&&a.every(isHan)?esc(a.slice(0,2).join(""))+"<br>"+esc(a.slice(2).join("")):esc(h||"—"); };
+const is22=h=>{ const a=[...(h||"")]; return a.length===4&&a.every(isHan); };
 function todayWord(){ const pool=words.filter(w=>w.mean&&w.senses.some(s=>s.exTc)); if(!pool.length) return null;
   const d=new Date(), n=d.getFullYear()*372+d.getMonth()*31+d.getDate(); return pool[(n*2654435761>>>0)%pool.length]; }
 
@@ -507,7 +517,7 @@ function viewTra(params){
     setHl(s); setHlPy(s);
     if(!s){ const rc=getRecent(), tw=todayWord();
       box.innerHTML=installHtml()+`<div class="view" style="gap:18px">
-        ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh">${esc(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)} <span class="muted" style="font-weight:500">${esc(tw.boi||"")}</span></div><div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
+        ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh${is22(tw.han)?" q4":""}">${han22(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)} <span class="muted" style="font-weight:500">${esc(tw.boi||"")}</span></div><div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
         ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
         <div class="hint"><span>Ví dụ: <b>肉</b>, <b>Bhah4</b>, <b>Báh</b>, <b>thịt</b></span>
         <span>Tìm đúng chữ, đúng dấu: gõ <b>chán</b> chỉ ra “chán”, không ra “chặn”.</span></div></div>`;
@@ -643,7 +653,7 @@ function viewWord(han,py){
   const seeW=seeHan.flatMap(h=>{ const f=words.filter(x=>x.han===h); return f.length?f:[{han:h,missing:true}]; });
   V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><button class="btn" id="cp" type="button">${ico("link")}Chép link</button></div>
     <div class="detail">
-      <div class="hero"><div class="big${[...(w.han||"")].length>=3?" long":""}">${esc(w.han||"—")}</div>${w.han2?`<div class="alt2">Cũng viết: <span class="han" style="font-size:1.25rem;color:var(--ink)">${esc(w.han2)}</span></div>`:""}<div class="py">${pyHtml(w.py)}</div>
+      <div class="hero"><div class="big${is22(w.han)?"":[...(w.han||"")].length>=3?" long":""}">${han22(w.han)}</div>${w.han2?`<div class="alt2">Cũng viết: <span class="han" style="font-size:1.25rem;color:var(--ink)">${esc(w.han2)}</span></div>`:""}<div class="py">${pyHtml(w.py)}</div>
         ${prons.length?`<div class="prons">${prons.map(([l,v])=>`<div class="p"><small>${l}</small><b>${v}</b></div>`).join("")}</div>`:""}
         ${w.idx?`<a class="tag" href="#am-tieu?dau=${encodeURIComponent(w.ini)}&am=${encodeURIComponent(w.idx)}"><span>Mục lục: ${pyHtml(w.idx)}</span></a>`:""}
         ${(()=>{ const cs=[...new Set([...(w.han||"")+(w.han2||"")].filter(c=>isHan(c)))]; return cs.length?`<div class="hlinks"><span>Tra Hán tự:</span>${cs.map(c=>`<a href="#chu/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}</div>`:""; })()}</div>
@@ -715,7 +725,7 @@ function searchHan(q){
 }
 function viewHanTu(params){
   if(needHan()) return;
-  V.innerHTML=`<div><h1 class="h1">Tra Hán tự</h1><div class="muted">${hanList.length.toLocaleString("vi-VN")} chữ · giọng Triều Châu, Sán Đầu, Yết Dương, Triều Dương, Trừng Hải</div></div>
+  V.innerHTML=`<div><h1 class="h1">Tra Hán tự</h1><div class="muted">${hanList.length.toLocaleString("vi-VN")} chữ · giọng 5 vùng Triều Sán</div></div>
     <div class="sticky"><label class="sbox">${ico("search")}<input id="hq" type="search" enterkeyhint="search" placeholder="Nhập chữ Hán, âm Tiều (ngam5) hoặc âm Hán Việt (nham)" autocomplete="off" aria-label="Tra Hán tự" value="${esc(params.get("q")||"")}">
     <button type="button" class="clear" id="hqx" aria-label="Xoá">${ico("x")}</button></label></div><div id="hres"></div>`;
   const q=$("hq");
@@ -763,6 +773,7 @@ function chuHtml(o){
       return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
         ${r.viTc?`<div><b>${esc(r.viTc)}</b></div>`:""}
         <div class="rgrid">${REGIONS.map(([k,l])=>`<div class="${r[k]&&norm(r[k])!==r.cz?"diff":""}"><small>${l}</small><b>${r[k]?pyHtml(norm(r[k])):"—"}</b></div>`).join("")}</div>
+        ${REGIONS.some(([k])=>r[k]&&norm(r[k])!==r.cz)?`<div class="rnote"><i>Chữ đỏ</i>: vùng đó đọc khác giọng Triều Châu.</div>`:""}
         ${homo.length?`<div class="homo"><span class="lbl" style="margin:0 4px 0 0">Đồng âm</span>${homo.map(x=>`<a href="#chu/${encodeURIComponent(x.c)}" title="${esc(x.hv||"")}">${esc(x.c)}</a>`).join("")}</div>`:""}
         ${r.words.length?`<div><div class="lbl" style="margin-bottom:8px">Phối từ · ${r.words.length}</div><div class="pwl">${r.words.map(x=>`<a class="h" href="#?q=${encodeURIComponent(x.h)}">${esc(x.h)}</a><span class="p">${pyHtml(x.p)}</span><span class="v">${esc(x.v)}</span>`).join("")}</div></div>`:""}
         ${r.ex?`<div class="note"><b>Ví dụ</b><span>${esc(r.ex)}</span></div>`:""}
