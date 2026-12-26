@@ -199,6 +199,11 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 .keys button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .keys button.on small{color:rgba(255,255,255,.85)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.tgroup{margin-top:18px}
+.back-link{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:.9rem;color:var(--primary-deep)}
+.back-link svg{width:18px;height:18px}
+.tag.topic{background:#eef5ee;color:#2f6b3f}
+.tag.topic:hover{filter:brightness(.96)}
 .chips button{border:0;background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.9rem}
 .chips button .n{color:var(--muted);font-weight:500;font-size:.76rem;margin-left:5px}
 .chips button.on{background:var(--ink);color:#fff}
@@ -329,7 +334,7 @@ const REGIONS=[["cz","Triều Châu"],["st","Sán Đầu"],["jy","Yết Dương"
 const FIELDS=[["idx","Mục lục"],["han","Tiếng Tiều"],["han2","Tiếng Tiều (cách viết 2)"],["py","Phiên âm chuẩn"],["py2","Phiên âm chuẩn (cách đọc 2)"],["pyd","Phiên âm đã đổi dấu"],
   ["boi","Phiên âm bồi đã đổi dấu"],["boi0",""],["vi1","Nghĩa tiếng Việt 1"],["vi2","Nghĩa tiếng Việt 2"],
   ["zh","Tiếng Trung Phổ Thông"],["pos","Từ loại"],["cls","Lượng từ"],["exTc","Ví dụ tiếng Tiều"],["exPy","Phiên âm chuẩn ví dụ"],
-  ["exBoi","Phiên âm bồi ví dụ"],["exVi","Dịch nghĩa ví dụ"],["exZh","Ví dụ bằng tiếng Phổ Thông"],["see","Xem thêm"],["note","Ghi chú"]];
+  ["exBoi","Phiên âm bồi ví dụ"],["exVi","Dịch nghĩa ví dụ"],["exZh","Ví dụ bằng tiếng Phổ Thông"],["see","Xem thêm"],["note","Ghi chú"],["topic","Chủ đề"]];
 const KEYS=FIELDS.map(f=>f[0]);
 const INIT_ORDER=["b","p","bh","m","d","t","n","l","z","c","s","r","g","k","gh","ng","h",""];
 const VN_LETTERS="A Ă Â B C Ch D Đ E Ê G Gh Gi H I K Kh L M N Ng Ngh Nh O Ô Ơ P Ph Qu R S T Th Tr U Ư V X Y".split(" ");
@@ -377,9 +382,21 @@ const vnSort=(a,b)=>a.localeCompare(b,"vi",{sensitivity:"base"});
 const splitPos=p=>clean(p)?clean(p).split(/\s*[\/,;]\s*/).map(x=>x.trim()).filter(Boolean):[];
 
 // ---------- data ----------
-let entries=[], words=[], byKey=new Map(), posMap=new Map(), dataInfo="";
+let entries=[], words=[], byKey=new Map(), posMap=new Map(), topicMap=new Map(), dataInfo="";
+const splitTopic=v=>String(v||"").split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
+// Nhóm lớn cho mục Chủ đề; chủ đề mới chưa có ở đây sẽ vào nhóm "Khác"
+const TOPIC_GROUPS=[
+  ["Con người",["Cơ thể người","Ngoại hình người","Con người, nghề nghiệp","Gia đình, họ hàng","Xưng hô, đại từ","Họ, tên người","Tên riêng","Bệnh tật, y tế","Tính cách, cảm xúc","Suy nghĩ, trí nhớ","Giác quan","Trạng thái, cảm giác"]],
+  ["Ăn uống",["Món ăn","Rau củ","Trái cây","Cá, hải sản","Gia vị, đồ uống","Nấu nướng","Mùi vị"]],
+  ["Đời sống",["Nhà cửa, đồ dùng","Quần áo, trang sức","Sinh hoạt hằng ngày","Lời nói, giao tiếp","Tiền bạc, buôn bán","Làm việc, sửa chữa","Nông nghiệp, chài lưới","Học hành, chữ nghĩa","Vui chơi, nghệ thuật","Lễ tết, tín ngưỡng","Giao thông, đi lại"]],
+  ["Thiên nhiên",["Thời tiết, thiên nhiên","Địa lý, địa danh","Động vật","Chim","Côn trùng","Cây cỏ, hoa"]],
+  ["Động tác",["Động tác tay","Động tác chân, di chuyển","Động tác miệng, ăn uống"]],
+  ["Miêu tả",["Tính chất đồ vật","Hình dáng, kích thước","Màu sắc","Âm thanh","Dáng vẻ, trạng thái","Số đếm, đo lường","Thời gian, lịch","Tốc độ, thời gian"]],
+  ["Hư từ, ngữ pháp",["Chỉ định, nghi vấn","Phủ định","Mức độ","Số lượng, mức độ","Phạm vi, nhấn mạnh","Thời gian, tần suất","Phó từ khác","Từ nối","Ngữ khí, cuối câu","Thán từ, cảm thán"]],
+  ["Thục ngữ",["Thục ngữ: miêu tả","Thục ngữ: ví von, so sánh","Thục ngữ: khuyên răn, kinh nghiệm","Thục ngữ: chê bai, châm biếm"]]];
+const topicGroupOf=t=>(TOPIC_GROUPS.find(([,a])=>a.includes(t))||[/^Thục ngữ/.test(t)?"Thục ngữ":"Khác"])[0];
 function build(list){
-  entries=list; words=[]; byKey=new Map(); posMap=new Map();
+  entries=list; words=[]; byKey=new Map(); posMap=new Map(); topicMap=new Map();
   list.forEach((e,i)=>{
     const key=(e.han||"")+"|"+(e.py||"").replace(/\s+/g," ").trim();
     let w=byKey.get(key);
@@ -392,6 +409,7 @@ function build(list){
     w.ini=initialOf(w.idx||w.py);
     const cats=new Set(); w.senses.forEach(s=>{ const p=splitPos(s.pos); (p.length?p:["Chưa phân loại"]).forEach(x=>cats.add(x)); });
     w.cats=cats; for(const c of cats){ if(!posMap.has(c)) posMap.set(c,[]); posMap.get(c).push(w); }
+    w.topics=new Set(w.senses.flatMap(s=>splitTopic(s.topic))); for(const t of w.topics){ if(!topicMap.has(t)) topicMap.set(t,[]); topicMap.get(t).push(w); }
     // search index
     const segs=[]; w.senses.forEach(s=>[s.vi1,s.vi2].forEach(v=>String(v||"").split(/[,;]/).forEach(x=>{ const t=toks(x); if(t.length) segs.push(t); })));
     const pyT=[w.py,w.pyd,w.py2].filter(Boolean).map(toks), boiT=[w.boi,w.boi0].filter(Boolean).map(toks);
@@ -615,6 +633,27 @@ function viewTuLoai(params){
   V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); });
 }
 
+function viewChuDe(params){
+  const groups=new Map(); for(const t of topicMap.keys()){ const g=topicGroupOf(t); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(t); }
+  const order=[...TOPIC_GROUPS.map(g=>g[0]),"Khác"].filter(g=>groups.has(g));
+  const pos=t=>{ for(const [,a] of TOPIC_GROUPS){ const i=a.indexOf(t); if(i>=0) return i; } return 99; };
+  for(const a of groups.values()) a.sort((x,y)=>pos(x)-pos(y)||x.localeCompare(y,"vi"));
+  const chip=(t,on)=>`<button type="button" data-h="#chu-de?cd=${encodeURIComponent(t)}" class="${on?"on":""}">${esc(t.replace(/^Thục ngữ:\s*/,""))}<span class="n">${topicMap.get(t).length}</span></button>`;
+  const c=params.get("cd");
+  if(!topicMap.size){ V.innerHTML=`<div><h1 class="h1">Chủ đề</h1></div><div class="empty"><b>Dữ liệu chưa có cột Chủ đề</b></div>`; return; }
+  if(!topicMap.has(c)){
+    V.innerHTML=`<div><h1 class="h1">Từ vựng theo chủ đề</h1><div class="muted">${topicMap.size} chủ đề. Một từ có thể nằm trong nhiều chủ đề.</div></div>
+      ${order.map(g=>`<section class="sec tgroup"><div class="lbl">${esc(g)}</div><div class="chips">${groups.get(g).map(t=>chip(t,false)).join("")}</div></section>`).join("")}`;
+  } else {
+    const g=topicGroupOf(c), list=topicMap.get(c);
+    V.innerHTML=`<div><a class="back-link" data-h="#chu-de" href="#chu-de">${ico("back")}Tất cả chủ đề</a><h1 class="h1" style="margin-top:6px">${esc(c)}</h1><div class="muted">${esc(g)} · ${list.length.toLocaleString("vi-VN")} từ</div></div>
+      <section class="sec"><div class="chips">${groups.get(g).map(t=>chip(t,t===c)).join("")}</div></section>
+      <section class="sec"><div id="lst"></div></section>`;
+    pager($("lst"),list,w=>rowHtml(w));
+  }
+  V.querySelectorAll("[data-h]").forEach(b=>b.onclick=e=>{ e.preventDefault(); setHashQuiet(b.dataset.h); render(); });
+}
+
 // Tách nhiều câu ví dụ ("||" hoặc " / ") và nhiều nghĩa (";").
 // phiên âm ví dụ: số thanh viết nhỏ phía trên, "~" thay bằng phiên âm của từ
 const tildePy=(s,rep)=>s?pyHtml(s).replace(/~/g,rep?`<mark class="hw">${pyHtml(rep)}</mark>`:'<mark class="hw">~</mark>'):"";
@@ -668,7 +707,7 @@ function viewWord(han,py){
               return t?`<div class="m">Như <a href="${wordHref(t)}" style="color:var(--primary-deep)"><span class="han">${esc(t.han)}</span> ${pyHtml(t.py)}</a>: ${esc(t.mean)}</div>`:`<div class="m">—</div>`; })()); })()}
             ${s.vi2?`<div class="alt2">Cũng nói: ${esc(s.vi2)}</div>`:""}
             ${(()=>{ const zs=splitMean(s.zh); return zs.length?`<div class="zhs">${zs.map(z=>`<span>${esc(z)}</span>`).join("")}</div>`:""; })()}
-            <div style="display:flex;gap:6px;flex-wrap:wrap">${s.pos?`<span class="tag">${esc(s.pos)}</span>`:""}${s.cls?`<span class="tag gray">Lượng từ <span class="han">${esc(s.cls)}</span></span>`:""}</div></div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${s.pos?`<span class="tag">${esc(s.pos)}</span>`:""}${s.cls?`<span class="tag gray">Lượng từ <span class="han">${esc(s.cls)}</span></span>`:""}${splitTopic(s.topic).map(t=>`<a class="tag topic" href="#chu-de?cd=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div></div></div>
           ${examplesHtml(s,w)}
           ${s.note?`<div class="note"><b>Ghi chú</b><span>${esc(s.note)}</span></div>`:""}</article>`).join("")}</div>
         ${seeW.length?`<section class="sec"><h2 class="h2">Xem thêm</h2><div class="side"><div class="mini">${seeW.map(x=>x.missing
@@ -1039,7 +1078,7 @@ setFs((()=>{ try{ return +localStorage.getItem("tdt_fs")||0; }catch{ return 0; }
 
 // ---------- router ----------
 const NAV=[["search","#","Tra cứu"],["han","#han-tu","Hán tự"],["tieu","#muc-luc","Mục lục"],["lock","#quan-tri","Quản trị"]];
-const ML=[["am-tieu","Âm Tiều"],["am-viet","Âm Việt"],["tu-loai","Từ loại"]];
+const ML=[["am-tieu","Âm Tiều"],["am-viet","Âm Việt"],["chu-de","Chủ đề"],["tu-loai","Từ loại"]];
 const segHtml=cur=>`<nav class="seg" aria-label="Mục lục">${ML.map(([k,l])=>`<a href="#${k}" class="${k===cur?"on":""}">${l}</a>`).join("")}</nav>`;
 let navDepth=0;
 function goBack(){ if(navDepth>0) history.back(); else location.hash="#"; }
@@ -1052,7 +1091,7 @@ function render(resetScroll=true){
   if(path.startsWith("tu/")){ const [,h="",p=""]=path.split("/"); active=""; viewWord(decodeURIComponent(h),decodeURIComponent(p)); }
   else if(path==="muc-luc"){ let k="am-tieu"; try{ k=localStorage.getItem("tdt_ml")||k; }catch{} history.replaceState(null,"","#"+k); return render(resetScroll); }
   else if(ML.some(([k])=>k===path)){ active="#muc-luc"; try{ localStorage.setItem("tdt_ml",path); }catch{}
-    ({"am-tieu":viewAmTieu,"am-viet":viewAmViet,"tu-loai":viewTuLoai})[path](params); V.insertAdjacentHTML("afterbegin",segHtml(path)); }
+    ({"am-tieu":viewAmTieu,"am-viet":viewAmViet,"chu-de":viewChuDe,"tu-loai":viewTuLoai})[path](params); V.insertAdjacentHTML("afterbegin",segHtml(path)); }
   else if(path==="han-tu"){ active="#han-tu"; viewHanTu(params); }
   else if(path.startsWith("chu/")){ active="#han-tu"; viewChu(decodeURIComponent(path.slice(4))); }
   else if(path==="quan-tri"){ active="#quan-tri"; viewAdmin(); }
