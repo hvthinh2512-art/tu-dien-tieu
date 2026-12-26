@@ -61,6 +61,7 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .today .lb{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .today .py{font-weight:700;font-size:1.1rem}
 .today .mn{font-size:1.05rem}
+.today .bo{color:var(--muted);font-weight:500;font-size:1rem}
 .today .bh.q4{font-size:3rem;line-height:1.1;text-align:center}
 @media (max-width:560px){.today{gap:14px;padding:16px}.today .bh{font-size:2.6rem}.today .bh.q4{font-size:2.3rem}}
 .hlinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted)}
@@ -517,7 +518,7 @@ function viewTra(params){
     setHl(s); setHlPy(s);
     if(!s){ const rc=getRecent(), tw=todayWord();
       box.innerHTML=installHtml()+`<div class="view" style="gap:18px">
-        ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh${is22(tw.han)?" q4":""}">${han22(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)} <span class="muted" style="font-weight:500">${esc(tw.boi||"")}</span></div><div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
+        ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh${is22(tw.han)?" q4":""}">${han22(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)}</div>${tw.boi?`<div class="bo">${esc(tw.boi)}</div>`:""}<div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
         ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
         <div class="hint"><span>Ví dụ: <b>肉</b>, <b>Bhah4</b>, <b>Báh</b>, <b>thịt</b></span>
         <span>Tìm đúng chữ, đúng dấu: gõ <b>chán</b> chỉ ra “chán”, không ra “chặn”.</span></div></div>`;
