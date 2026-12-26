@@ -65,7 +65,8 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .exbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
 .exbar button[aria-pressed="false"]{opacity:.45;text-decoration:line-through;background:var(--surface)}
 .exbar .sw{width:8px;height:8px;border-radius:50%;display:inline-block}
-html.h-tc .ex .tc,html.h-ps .ex .ps,html.h-bo .ex .bo,html.h-vi .ex .vi,html.h-zh .ex .pz{display:none}
+html.h-tc .ex .tc,html.h-ps .ex .ps,html.h-bo .ex .bo,html.h-vi .ex .vi,html.h-zh .ex .pz,html.h-ps .exhit .ps,html.h-bo .exhit .bo{display:none}
+.exhit .ps{color:var(--primary-deep);font-weight:500}.exhit .bo{font-style:italic;color:#7a6136}.exhit .vi{color:#245a3b}
 .ex .vi{color:#245a3b}
 .exhit{display:flex;flex-direction:column;gap:3px;margin-top:4px;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:.9rem}
 .exhit .tc{font-family:var(--f-han);font-size:1rem}
@@ -338,9 +339,10 @@ function build(list){
     // search index
     const segs=[]; w.senses.forEach(s=>[s.vi1,s.vi2].forEach(v=>String(v||"").split(/[,;]/).forEach(x=>{ const t=toks(x); if(t.length) segs.push(t); })));
     const pyT=[w.py,w.pyd].filter(Boolean).map(toks), boiT=[w.boi,w.boi0].filter(Boolean).map(toks);
-    w.exi=[]; w.senses.forEach(s=>{ const tc=splitEx(s.exTc), vi=splitEx(s.exVi), zh=splitEx(s.exZh), n=Math.max(tc.length,vi.length);
-      for(let i=0;i<n;i++){ const v=(vi.length===n?vi[i]:"")||"", t=(tc.length===n?tc[i]:"")||""; if(!v&&!t) continue;
-        w.exi.push({tc:t.replace(/~/g,w.han||""),vi:v,zh:(zh.length===n?zh[i]:"")||"",t:toks(v)}); } });
+    w.exi=[]; w.senses.forEach(s=>{ const tc=splitEx(s.exTc), ps=splitEx(s.exPy), bo=splitEx(s.exBoi), vi=splitEx(s.exVi), zh=splitEx(s.exZh), n=Math.max(tc.length,vi.length,ps.length);
+      const at=(a,i)=>(a.length===n?a[i]:"")||"";
+      for(let i=0;i<n;i++){ const v=at(vi,i), t=at(tc,i), p=at(ps,i).replace(/~/g,w.py||""), b=at(bo,i).replace(/~/g,w.boi||""); if(!v&&!t&&!p) continue;
+        w.exi.push({tc:t.replace(/~/g,w.han||""),ps:p,bo:b,vi:v,zh:at(zh,i),t:toks(v),pt:toks(p),bt:toks(b)}); } });
     w.ix={vi:segs, py:pyT, boi:boiT,
       han:w.han||"", zh:w.senses.map(s=>s.zh||"").join(" ")};
   }
@@ -411,12 +413,22 @@ function setHashQuiet(h){ history.replaceState(null,"",h); }
 
 // Tìm trong câu ví dụ (đúng nguyên chữ, đúng dấu); bỏ những từ đã có ở kết quả chính
 function searchEx(q,skip){ q=q.trim(); const out=[]; if(!q) return out; const han=isHan(q), qt=han?null:toks(q); if(!han&&!qt.length) return out;
-  for(const w of words){ if(skip.has(w)) continue; const hit=w.exi.find(e=>han?(e.tc.includes(q)||e.zh.includes(q)):phrase(e.t,qt,same)>=0); if(hit) out.push({w,e:hit}); }
+  // chữ Việt trong câu dịch, hoặc âm Tiều trong phiên âm / bồi của câu ví dụ (số thanh không bắt buộc)
+  for(const w of words){ if(skip.has(w)) continue;
+    if(han){ const h=w.exi.find(e=>e.tc.includes(q)||e.zh.includes(q)); if(h) out.push({w,e:h,k:"vi"}); continue; }
+    const v=w.exi.find(e=>phrase(e.t,qt,same)>=0); if(v){ out.push({w,e:v,k:"vi"}); continue; }
+    const a=w.exi.find(e=>phrase(e.pt,qt,pyEq)>=0||phrase(e.bt,qt,pyEq)>=0); if(a) out.push({w,e:a,k:"am"}); }
   return out; }
+// tô âm Tiều trong phiên âm câu ví dụ: gõ "suêng" khớp "suêng3"
+let hlPyRe=null;
+function setHlPy(q){ hlPyRe=null; q=(q||"").trim(); if(!q||isHan(q)) return;
+  const t=toks(q).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(/\d/.test(x)?"":"\\d?")).join("\\s+");
+  try{ hlPyRe=new RegExp(`(?<![\\p{L}\\p{N}])(${t})(?![\\p{L}\\p{N}])`,"giu"); }catch{} }
+const hlPy=s=>{ s=String(s??""); if(!hlPyRe) return pyHtml(s); let out="",last=0; s.replace(hlPyRe,(m,_g,i)=>{ out+=pyHtml(s.slice(last,i))+`<mark class="q">${pyHtml(m)}</mark>`; last=i+m.length; return m; }); return out+pyHtml(s.slice(last)); };
 const exRow=({w,e})=>`<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${esc(w.han||"?")}</div>
   <div class="body"><div class="top"><span class="py">${pyHtml(w.py)}</span><span class="boi">${esc(w.mean)}</span></div>
-  <div class="exhit">${e.tc?`<span class="tc">${hlh(e.tc)}</span>`:""}${e.vi?`<span>${hl(e.vi)}</span>`:""}${hlHanQ&&e.zh.includes(hlHanQ)&&!e.tc.includes(hlHanQ)?`<span class="tc" style="color:var(--muted)">${hlh(e.zh)}</span>`:""}</div></div>${ico("right")}</a>`;
-function exSection(box,list){ if(!list.length) return; box.insertAdjacentHTML("beforeend",`<section class="sec" style="margin-top:26px"><h2 class="h2">Có trong câu ví dụ <span class="muted" style="font-weight:500;font-size:.9rem">· ${list.length.toLocaleString("vi-VN")} từ</span></h2><div></div></section>`);
+  <div class="exhit">${e.tc?`<span class="tc">${hlh(e.tc)}</span>`:""}${e.ps?`<span class="ps">${hlPy(e.ps)}</span>`:""}${e.bo?`<span class="bo">${hl(e.bo)}</span>`:""}${e.vi?`<span class="vi">${hl(e.vi)}</span>`:""}${hlHanQ&&e.zh.includes(hlHanQ)&&!e.tc.includes(hlHanQ)?`<span class="tc" style="color:var(--muted)">${hlh(e.zh)}</span>`:""}</div></div>${ico("right")}</a>`;
+function exSection(box,list,title="Có trong câu ví dụ"){ if(!list.length) return; box.insertAdjacentHTML("beforeend",`<section class="sec" style="margin-top:26px"><h2 class="h2">${title} <span class="muted" style="font-weight:500;font-size:.9rem">· ${list.length.toLocaleString("vi-VN")} từ</span></h2><div></div></section>`);
   pager(box.lastElementChild.lastElementChild,list,exRow,30); }
 // Gợi ý khi gõ không dấu mà không có chữ đó: "chan" → chăn, chán, chạn…
 function suggest(q){
@@ -445,7 +457,7 @@ function viewTra(params){
   const run=()=>{
     const s=q.value.trim(), box=$("res");
     $("qx").hidden=!s;
-    setHl(s);
+    setHl(s); setHlPy(s);
     if(!s){ const rc=getRecent(), tw=todayWord();
       box.innerHTML=installHtml()+`<div class="view" style="gap:18px">
         ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh">${esc(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)} <span class="muted" style="font-weight:500">${esc(tw.boi||"")}</span></div><div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
@@ -460,7 +472,7 @@ function viewTra(params){
       box.innerHTML=`<div class="empty sugg"><div class="han">無</div><b>Không có chữ “${esc(s)}”</b>
         ${sg.length?`<span>Có phải bạn muốn tra:</span><div class="chips" style="justify-content:center">${sg.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:`<span>Kiểm tra lại dấu, hoặc tra bằng chữ Hán, phiên âm.</span>`}</div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
-      exSection(box,exr); return; }
+      exSection(box,exr.filter(x=>x.k==="vi"),"Có trong câu ví dụ (nghĩa Việt)"); exSection(box,exr.filter(x=>x.k==="am"),"Có trong câu ví dụ (âm Tiều)"); return; }
     if(isHan(s)){ box.innerHTML=`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div><div></div>`;
       pager(box.lastElementChild,res,w=>rowHtml(w)); exSection(box,exr); return; }
     // Chia nhóm: Nghĩa tiếng Việt (trước) / Âm Tiều (phiên âm, bồi).
@@ -473,7 +485,8 @@ function viewTra(params){
       ${order.filter(k=>G[k].length&&(f==="all"||f===k)).map(k=>`<section class="sec grp" style="margin-bottom:22px">${both||G[k]!==res?`<h2 class="h2" style="margin-bottom:10px">${NAME[k]} <span class="muted" style="font-weight:500;font-size:.9rem">· ${G[k].length.toLocaleString("vi-VN")} từ</span></h2>`:`<h2 class="h2" style="margin-bottom:10px">${NAME[k]}</h2>`}<div data-g="${k}"></div></section>`).join("")}`;
     box.querySelectorAll("[data-g]").forEach(el=>pager(el,G[el.dataset.g],w=>rowHtml(w)));
     box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ setFilter(b.dataset.f); run(); });
-    exSection(box,exr);
+    if(f!=="am") exSection(box,exr.filter(x=>x.k==="vi"),"Có trong câu ví dụ (nghĩa Việt)");
+    if(f!=="vi") exSection(box,exr.filter(x=>x.k==="am"),"Có trong câu ví dụ (âm Tiều)");
   };
   let t; q.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(()=>{ run(); setHashQuiet("#"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"")); },160); });
   $("qx").onclick=()=>{ q.value=""; run(); setHashQuiet("#"); q.focus(); };
