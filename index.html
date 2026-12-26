@@ -132,7 +132,7 @@ main{padding-block:10px calc(104px + env(safe-area-inset-bottom,0px))}
 .row .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .row .py{font-weight:700}
 .row .boi{color:var(--muted);font-size:.84rem}
-.row .mean{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a4456}
+.row .mean{font-size:.92rem;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#3a4456}
 .row .mean.big{font-size:1rem;font-weight:700;color:var(--ink)}
 .row .ico{color:var(--faint);width:18px;height:18px}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:600;background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
@@ -366,11 +366,9 @@ function search(qRaw){
     const qt=toks(q); if(!qt.length) return [];
     // Luôn so đúng từng chữ, đúng dấu: gõ "chan" chỉ ra "chan", không ra "chắn", "chặn".
     for(const w of words){ const ix=w.ix;
-      const sc=Math.max(
-        bestIn(ix.vi,qt,same,[95,62,36]),
-        bestIn(ix.py,qt,pyEq,[88,56,30]),
-        bestIn(ix.boi,qt,pyEq,[84,52,26]));
-      if(sc) out.push([sc,w]); }
+      const v=bestIn(ix.vi,qt,same,[95,62,36]), a=Math.max(bestIn(ix.py,qt,pyEq,[88,56,30]),bestIn(ix.boi,qt,pyEq,[84,52,26]));
+      w._g=v?"vi":"am"; w._sc=v||a; // nhóm: khớp nghĩa Việt thì vào nhóm Nghĩa, còn lại vào nhóm Âm Tiều
+      if(v||a) out.push([v||a,w]); }
   }
   return out.sort((a,b)=>b[0]-a[0]||[...(a[1].han||"")].length-[...(b[1].han||"")].length||a[1].order-b[1].order).map(x=>x[1]);
 }
@@ -396,7 +394,7 @@ function rowHtml(w,mean){
   const extra=!mean&&w.senses.length>1?` <span class="muted" style="font-size:.8rem">· ${w.senses.length} nghĩa</span>`:"";
   return `<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${w.han?hlh(w.han):"?"}</div>
     <div class="body">${mean?`<div class="mean big">${esc(mean)}</div>`:""}
-      <div class="top"><span class="py">${pyHtml(w.py)}</span>${w.boi?`<span class="boi">${esc(w.boi)}</span>`:""}</div>
+      <div class="top"><span class="py">${pyHtml(w.py)}</span>${w.boi?`<span class="boi">${hl(w.boi)}</span>`:""}</div>
       ${mean?"":`<div class="mean">${hl(w.mean)}${extra}</div>${vi2Hit(w)}`}</div>${ico("right")}</a>`;
 }
 // paginated list: items -> html
@@ -430,6 +428,8 @@ function suggest(q){
   for(const w of words){ w.ix.vi.forEach(t=>add(t,false)); w.ix.py.forEach(t=>add(t,true)); w.ix.boi.forEach(t=>add(t,false)); }
   return [...cnt].sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
 }
+const getFilter=()=>{ try{ return localStorage.getItem("tdt_filter")||"all"; }catch{ return "all"; } };
+const setFilter=f=>{ try{ localStorage.setItem("tdt_filter",f); }catch{} };
 const RECENT_KEY="tdt_recent";
 const getRecent=()=>{ try{ return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); }catch{ return []; } };
 function pushRecent(q){ q=q.trim(); if(!q) return; const a=[q,...getRecent().filter(x=>x!==q)].slice(0,10); try{ localStorage.setItem(RECENT_KEY,JSON.stringify(a)); }catch{} }
@@ -461,8 +461,18 @@ function viewTra(params){
         ${sg.length?`<span>Có phải bạn muốn tra:</span><div class="chips" style="justify-content:center">${sg.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:`<span>Kiểm tra lại dấu, hoặc tra bằng chữ Hán, phiên âm.</span>`}</div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
       exSection(box,exr); return; }
-    box.innerHTML=`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div><div></div>`;
-    pager(box.lastElementChild,res,w=>rowHtml(w));
+    if(isHan(s)){ box.innerHTML=`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div><div></div>`;
+      pager(box.lastElementChild,res,w=>rowHtml(w)); exSection(box,exr); return; }
+    // Chia nhóm: Nghĩa tiếng Việt (trước) / Âm Tiều (phiên âm, bồi).
+    const G={vi:res.filter(w=>w._g==="vi"),am:res.filter(w=>w._g==="am")};
+    const order=["vi","am"]; // nghĩa tiếng Việt luôn đứng trước
+    const NAME={vi:"Nghĩa tiếng Việt",am:"Âm Tiều (phiên âm, bồi)"};
+    let f=getFilter(); if(f!=="all"&&!G[f].length) f="all";
+    const both=G.vi.length&&G.am.length;
+    box.innerHTML=`${both?`<div class="chips filt" role="tablist" style="margin-bottom:14px">${[["all","Tất cả",res.length],["vi","Nghĩa Việt",G.vi.length],["am","Âm Tiều",G.am.length]].map(([k,l,n])=>`<button type="button" role="tab" data-f="${k}" class="${k===f?"on":""}" aria-selected="${k===f}">${l}<span class="n">${n.toLocaleString("vi-VN")}</span></button>`).join("")}</div>`:`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div>`}
+      ${order.filter(k=>G[k].length&&(f==="all"||f===k)).map(k=>`<section class="sec grp" style="margin-bottom:22px">${both||G[k]!==res?`<h2 class="h2" style="margin-bottom:10px">${NAME[k]} <span class="muted" style="font-weight:500;font-size:.9rem">· ${G[k].length.toLocaleString("vi-VN")} từ</span></h2>`:`<h2 class="h2" style="margin-bottom:10px">${NAME[k]}</h2>`}<div data-g="${k}"></div></section>`).join("")}`;
+    box.querySelectorAll("[data-g]").forEach(el=>pager(el,G[el.dataset.g],w=>rowHtml(w)));
+    box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ setFilter(b.dataset.f); run(); });
     exSection(box,exr);
   };
   let t; q.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(()=>{ run(); setHashQuiet("#"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"")); },160); });
