@@ -469,12 +469,17 @@ const reHit=(re,t)=>{ re.lastIndex=0; const r=re.test(t); re.lastIndex=0; return
 function vi2Hit(w){ if(!hlRe||reHit(hlRe,w.mean)) return "";
   const hits=[...new Set(w.senses.map(s=>s.vi2).filter(v=>v&&reHit(hlRe,v)))]; if(!hits.length) return "";
   return `<div class="mean" style="font-size:.9rem;color:var(--muted)">Cũng nói: ${hits.map(hl).join("; ")}</div>`; }
+// Tra chữ Hán mà chữ đó không nằm ở chữ chính: hiện dòng chứa nó (cách viết 2 hoặc tiếng Phổ Thông) và bôi vàng
+function hanHit(w){ const q=hlHanQ; if(!q||(w.han||"").includes(q)) return "";
+  if((w.han2||"").includes(q)) return `<div class="mean" style="font-size:.9rem;color:var(--muted)">Cũng viết: <span class="han">${hlh(w.han2)}</span></div>`;
+  const zh=[...new Set(w.senses.map(s=>s.zh).filter(v=>v&&v.includes(q)))]; if(!zh.length) return "";
+  return `<div class="mean" style="font-size:.9rem;color:var(--muted)">Phổ Thông: <span class="han">${zh.map(hlh).join("；")}</span></div>`; }
 function rowHtml(w,mean){
   const extra=!mean&&w.senses.length>1?` <span class="muted" style="font-size:.8rem">· ${w.senses.length} nghĩa</span>`:"";
   return `<a class="row" href="${wordHref(w)}"><div class="${chCls(w.han)}">${w.han?hlh(w.han):"?"}</div>
     <div class="body">${mean?`<div class="mean big">${esc(mean)}</div>`:""}
       <div class="top"><span class="py">${pyHtml(w.py)}</span>${w.boi?`<span class="boi">${hl(w.boi)}</span>`:""}</div>
-      ${mean?"":`<div class="mean">${hl(w.mean)}${extra}</div>${vi2Hit(w)}`}</div>${ico("right")}</a>`;
+      ${mean?"":`<div class="mean">${hl(w.mean)}${extra}</div>${vi2Hit(w)}${hanHit(w)}`}</div>${ico("right")}</a>`;
 }
 // paginated list: items -> html
 function pager(box,items,html,step=60){
