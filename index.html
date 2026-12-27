@@ -96,6 +96,8 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .rgrid div:first-child{border-left:0}
 .rgrid small{font-size:.72rem;color:var(--muted);line-height:1.2;align-self:center}
 .rgrid b{white-space:nowrap}
+.pinz{color:#8a5a12;font-weight:600}
+.rdcard .hd .pinz{font-size:1.15rem;padding:2px 10px;border-radius:8px;background:#fbf1de}
 .rnote{font-size:.8rem;color:var(--muted);margin-top:-6px}
 .rnote i{font-style:normal;color:var(--seal);font-weight:700}
 @media (max-width:560px){.rgrid b{font-size:.92rem}.rgrid small{font-size:.68rem}}
@@ -328,7 +330,7 @@ const DATA_FILE="tu-dien.xlsx", JSON_FILE="tu-dien.json", ADMIN_FILE="admin.json
 // Sheet "Tra Hán tự"
 const HFIELDS=[["jian","Giản thể"],["fan","Phồn thể"],["hv","Âm Hán Việt"],["vi","Nghĩa tiếng Việt"],["viTc","Nghĩa tiếng Tiều"],["cz","Triều Châu"],["st","Sán Đầu"],
   ["jy","Yết Dương"],["cy","Triều Dương"],["ch","Trừng Hải"],["loai","Loại âm"],["muc","Mức dùng"],["muon","Mượn âm của chữ"],["pw","Phối từ"],["pwPy","Phiên âm phối từ"],
-  ["pwVi","Nghĩa phối từ"],["zh","Nghĩa ghi chú (tiếng Trung)"],["ex","Ví dụ (âm Triều Châu)"]];
+  ["pwVi","Nghĩa phối từ"],["zh","Nghĩa ghi chú (tiếng Trung)"],["ex","Ví dụ (âm Triều Châu)"],["pin","Pinyin"]];
 const HKEYS=HFIELDS.map(f=>f[0]);
 const REGIONS=[["cz","Triều Châu"],["st","Sán Đầu"],["jy","Yết Dương"],["cy","Triều Dương"],["ch","Trừng Hải"]];
 const FIELDS=[["idx","Mục lục"],["han","Tiếng Tiều"],["han2","Tiếng Tiều (cách viết 2)"],["py","Phiên âm chuẩn"],["py2","Phiên âm chuẩn (cách đọc 2)"],["pyd","Phiên âm đã đổi dấu"],
@@ -747,29 +749,33 @@ function needHan(){ if(HAN) return false; V.innerHTML=`<div class="loading">Đan
   loadHan().then(()=>render(false)).catch(err=>{ V.innerHTML=`<div class="msg err">Không tải được dữ liệu Hán tự: ${esc(err.message)}.</div>`; }); return true; }
 const findChar=c=>HAN.get(c)||HAN.get(HANF.get(c));
 const byRank=(a,b)=>a.rank-b.rank||a.order-b.order;
-const tileHtml=(o,rd)=>`<a class="htile" href="#chu/${encodeURIComponent(o.c)}"><span class="c">${esc(o.c)}</span><span class="r">${pyHtml(rd||o.main)}</span><span class="v">${esc(o.hv||"")}</span></a>`;
+const tileHtml=(o,rd,sub)=>`<a class="htile" href="#chu/${encodeURIComponent(o.c)}"><span class="c">${esc(o.c)}</span><span class="r">${pyHtml(rd||o.main)}</span><span class="v">${esc(sub||o.hv||"")}</span></a>`;
 const sylGroup=s=>{ const i=initialOf(s); if(i) return i; if(/^(ng|m)h?\d*$/.test(fold(s))) return "v:Ng"; return "v:"+((s[0]||"?").toUpperCase()); };
 const HREC="tdt_hrecent";
 const getHRec=()=>{ try{ return JSON.parse(localStorage.getItem(HREC)||"[]"); }catch{ return []; } };
 const pushHRec=c=>{ try{ localStorage.setItem(HREC,JSON.stringify([c,...getHRec().filter(x=>x!==c)].slice(0,16))); }catch{} };
 
+// pinyin: "shèng" / "sheng4" / "sheng" → ["sheng","4"] (thanh 0 = không gõ thanh)
+const PTM={ā:"a1",á:"a2",ǎ:"a3",à:"a4",ē:"e1",é:"e2",ě:"e3",è:"e4",ī:"i1",í:"i2",ǐ:"i3",ì:"i4",ō:"o1",ó:"o2",ǒ:"o3",ò:"o4",ū:"u1",ú:"u2",ǔ:"u3",ù:"u4",ǖ:"v1",ǘ:"v2",ǚ:"v3",ǜ:"v4",ü:"v0",ń:"n2",ň:"n3",ǹ:"n4",ḿ:"m2"};
+function pinParse(x){ let b="",t="0"; for(const ch of String(x||"").toLowerCase().normalize("NFC")){ const m=PTM[ch]; if(m){ b+=m[0]; if(m[1]!=="0") t=m[1]; } else if(/[1-5]/.test(ch)) t=ch; else if(/[a-z]/.test(ch)) b+=ch; else return null; } return b?[b,t]:null; }
 function searchHan(q){
   q=q.trim(); if(!q) return null;
   if(isHan(q)){ const cs=[...new Set([...q].filter(isHan))]; return {han:cs.map(c=>({c,o:findChar(c)}))}; }
   const qt=toks(q); if(!qt.length) return {groups:[]};
-  const rd=[], hv=[], vi=[], nq=norm(q);
+  const rd=[], hv=[], vi=[], pn=[], nq=norm(q), qp=qt.length===1&&!/[ăâđêôơư]/i.test(q)?pinParse(q.trim()):null;
   for(const o of hanList){
+    if(qp){ const r=o.rds.find(r=>{ const p=pinParse(r.pin); return p&&p[0]===qp[0]&&(qp[1]==="0"||p[1]===qp[1]); }); if(r) pn.push({o,r:r.cz,sub:r.pin}); }
     const hit=qt.length===1&&o.rds.find(r=>REGIONS.some(([k])=>r[k]&&pyEq(qt[0],norm(r[k]))));
     if(hit){ rd.push({o,r:REGIONS.map(([k])=>norm(hit[k])).find(x=>pyEq(qt[0],x))}); continue; }
     if(String(o.hv||"").split(/\s*[,;，]\s*/).some(x=>norm(x)===nq)){ hv.push({o}); continue; }
     if(phrase(toks(o.vi),qt,same)>=0) vi.push({o}); }
   const srt=a=>a.sort((x,y)=>byRank(x.o,y.o));
-  return {groups:[["Âm Tiều",srt(rd)],["Âm Hán Việt",srt(hv)],["Nghĩa tiếng Việt",srt(vi)]].filter(g=>g[1].length)};
+  return {groups:[["Âm Tiều",srt(rd)],["Pinyin (âm Phổ Thông)",srt(pn)],["Âm Hán Việt",srt(hv)],["Nghĩa tiếng Việt",srt(vi)]].filter(g=>g[1].length)};
 }
 function viewHanTu(params){
   if(needHan()) return;
   V.innerHTML=`<div><h1 class="h1">Tra Hán tự</h1><div class="muted">${hanList.length.toLocaleString("vi-VN")} chữ · giọng 5 vùng Triều Sán</div></div>
-    <div class="sticky"><label class="sbox">${ico("search")}<input id="hq" type="search" enterkeyhint="search" placeholder="Nhập chữ Hán, âm Tiều (ngam5) hoặc âm Hán Việt (nham)" autocomplete="off" aria-label="Tra Hán tự" value="${esc(params.get("q")||"")}">
+    <div class="sticky"><label class="sbox">${ico("search")}<input id="hq" type="search" enterkeyhint="search" placeholder="Chữ Hán, âm Tiều (ngam5), pinyin (ái) hoặc Hán Việt (nham)" autocomplete="off" aria-label="Tra Hán tự" value="${esc(params.get("q")||"")}">
     <button type="button" class="clear" id="hqx" aria-label="Xoá">${ico("x")}</button></label></div><div id="hres"></div>`;
   const q=$("hq");
   const run=()=>{ const s=q.value.trim(), box=$("hres"); $("hqx").hidden=!s;
@@ -779,7 +785,7 @@ function viewHanTu(params){
       if(f.length===1&&r.han.length===1){ box.innerHTML=chuHtml(f[0].o); pushHRec(f[0].o.c); bindData(box); return; }
       box.innerHTML=(f.length?`<div class="hgrid">${f.map(x=>tileHtml(x.o)).join("")}</div>`:"")+(r.han.some(x=>!x.o)?`<div class="msg warn" style="margin-top:12px">Chưa có trong bảng Hán tự: ${r.han.filter(x=>!x.o).map(x=>esc(x.c)).join(" ")}</div>`:""); return; }
     if(!r.groups.length){ box.innerHTML=`<div class="empty"><div class="han">無</div><b>Không tìm thấy “${esc(s)}”</b><span>Gõ chữ Hán, âm Tiều như <b>ngam5</b>, <b>ngam</b>, hoặc âm Hán Việt như <b>nham</b>.</span></div>`; return; }
-    box.innerHTML=r.groups.map(([t,a])=>`<section class="sec" style="margin-bottom:22px"><h2 class="h2" style="margin-bottom:10px">${t} <span class="muted" style="font-weight:500;font-size:.9rem">· ${a.length.toLocaleString("vi-VN")} chữ</span></h2><div class="hgrid">${a.slice(0,240).map(x=>tileHtml(x.o,x.r)).join("")}</div>${a.length>240?`<div class="muted" style="margin-top:8px">Hiện 240 chữ đầu.</div>`:""}</section>`).join("");
+    box.innerHTML=r.groups.map(([t,a])=>`<section class="sec" style="margin-bottom:22px"><h2 class="h2" style="margin-bottom:10px">${t} <span class="muted" style="font-weight:500;font-size:.9rem">· ${a.length.toLocaleString("vi-VN")} chữ</span></h2><div class="hgrid">${a.slice(0,240).map(x=>tileHtml(x.o,x.r,x.sub)).join("")}</div>${a.length>240?`<div class="muted" style="margin-top:8px">Hiện 240 chữ đầu.</div>`:""}</section>`).join("");
   };
   function bindData(box){ box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); }); }
   let t; q.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(()=>{ run(); setHashQuiet("#han-tu"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"")); },160); });
@@ -811,9 +817,9 @@ function chuHtml(o){
   const inDict=words.filter(w=>(w.han||"").includes(o.c)||(w.han2||"").includes(o.c)||(o.fan&&(w.han||"").includes(o.fan))).sort((a,b)=>[...(a.han||"")].length-[...(b.han||"")].length||a.order-b.order);
   return `<div class="chu"><div class="hhero"><div class="mizi">${esc(o.c)}</div><div class="info">
       <div class="rd">${rds.map(x=>`<span>${pyHtml(x)}</span>`).join("<span class='muted'>·</span>")}</div>
-      <dl class="kv">${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.hv?`<dt>Hán Việt</dt><dd><b>${esc(o.hv)}</b></dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
+      <dl class="kv">${(()=>{ const ps=[...new Set(o.rds.map(r=>r.pin).filter(Boolean))]; return ps.length?`<dt>Pinyin</dt><dd><b class="pinz">${ps.map(esc).join(", ")}</b></dd>`:""; })()}${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.hv?`<dt>Hán Việt</dt><dd><b>${esc(o.hv)}</b></dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
     ${o.rds.map((r,i)=>{ const homo=r.cz?[...(hanBySyl.get(r.cz)||[])].filter(x=>x!==o).sort(byRank).slice(0,30):[];
-      return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
+      return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.pin?`<span class="pinz" title="Pinyin (âm Phổ Thông)">${esc(r.pin)}</span>`:""}${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
         ${r.viTc?`<div><b>${esc(r.viTc)}</b></div>`:""}
         <div class="rgrid">${REGIONS.map(([k,l])=>`<div class="${r[k]&&norm(r[k])!==r.cz?"diff":""}"><small>${l}</small><b>${r[k]?pyHtml(norm(r[k])):"—"}</b></div>`).join("")}</div>
         ${REGIONS.some(([k])=>r[k]&&norm(r[k])!==r.cz)?`<div class="rnote"><i>Chữ đỏ</i>: vùng đó đọc khác giọng Triều Châu.</div>`:""}
@@ -895,6 +901,7 @@ function parseHan(wb){
   for(const name of wb.SheetNames){ const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",raw:false,blankrows:false}); if(!rows.length) continue;
     const m=rows[0].map(h=>HALIAS[fold(h).replace(/\s+/g,"")]); if(!m.includes("jian")||!m.includes("cz")) continue;
     const out=[]; for(let i=1;i<rows.length;i++){ const e={}; HKEYS.forEach(k=>e[k]=""); m.forEach((k,j)=>{ if(k) e[k]=clean(rows[i][j]); }); if(e.jian) out.push(e); }
+    if(!m.includes("pin")&&hanRaw){ const old=new Map(); for(const r of hanRaw) if(r.pin) old.set(r.jian+"|"+r.cz,r.pin); for(const e of out) e.pin=old.get(e.jian+"|"+e.cz)||""; }
     return out; }
   return null;
 }
