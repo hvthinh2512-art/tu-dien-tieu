@@ -925,24 +925,26 @@ const lookupIdx=(m,k,loose)=>m.get(vnKey(k))||(loose&&noDia(k)?m.get("~"+fkey(k)
 const COMMON_SUR=new Set("nguyễn trần lê phạm hoàng huỳnh phan vũ võ đặng bùi đỗ hồ ngô dương lý lâm quách trương lưu tạ mã thái châu diệp hứa tăng quan tô la giang lương mạc hà đào đinh trịnh đoàn vương tiêu lục âu phùng khưu kha lữ thân tôn từ hàn lai ông cao chu doãn kiều lạc mai triệu viên ninh thạch tống khổng hầu đàm đồng bạch tiết ôn diêu lỗ liêu hình nghiêm lã giản ân lạp hoa".split(" "));
 const hoRd=o=>o.rds.find(r=>/(^|[^a-zà-ỹ])họ([^a-zà-ỹ]|$)/i.test(r.viTc+" "+r.vi)||/姓/.test(r.zh));
 // chữ nghĩa xấu không đề xuất làm tên
-const BADNAME=/cứt|phân\b|ỉa|đái|nước tiểu|rắm|xác chết|tử thi|thây|chết|bệnh|nhọt|ghẻ|ung thư|điếm|dâm/i;
+const BADNAME=/nguyên tố hóa học|nguyên tố hoá học|cứt|phân\b|ỉa|đái|nước tiểu|rắm|xác chết|tử thi|thây|chết|bệnh|nhọt|ghẻ|ung thư|điếm|dâm/i;
 // tên đệm quen thuộc của người Việt gốc Hoa
 const PRESET={"thị":{c:"氏",py:"Si6",tag:"Nữ"}};
 // Chữ thường dùng đặt tên: gợi ý ngoài sheet "Tên người" chỉ lấy trong danh sách này
 // Chữ họ phổ biến của người Hoa: khi tra họ mà từ điển chưa ghi "họ …" thì ưu tiên các chữ này
 const SURCH=new Set("王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈姚卢姜崔钟谭陆汪范金石廖贾夏韦付方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严覃武戴莫孔向汤常温康施文牛樊葛邢安齐易乔伍庞颜倪庄聂章鲁岳翟殷詹申欧耿关兰焦俞左柳甘祝包宁尚符舒阮柯纪梅童凌毕单季裴霍涂成苗谷盛曲翁冉骆蓝路游辛靳管柴蒙鲍华喻祁蒲房滕屈饶解牟艾尤阳时穆农司卓古吉缪简车项连芦麦褚娄窦戚岑景党宫费卜冷晏席卫米柏宗瞿桂全佟应臧闵苟邬边卞姬师和仇栾隋商刁沙荣巫寇桑郎甄丛仲虞敖巩明佘池查麻苑迟邝官封谈匡鞠惠荆乐冀郁胥南班储原栗燕楚鄢劳谌奚皮粟冼蔺楼盘满闻位厉伊仝区郜海阚花权强帅屠豆朴盖练廉禹井祖漆巴丰支卿国狄平计索宣晋相初门云容敬来扈晁芮都普阙浦戈伏鹿薄邸雍辜羊阿乌母裘亓修邰赫杭况那宿鲜印逯隆茹诸战慕危玉银亢嵇公哈湛宾戎勾茅利於呼居揭干但尉冶斯元束檀衣信展阴昝智幸奉植衡富尧闭由洪上东皇甫长宇徒令狐");
-const NAMECH=new Set("牡丹芙蓉安爱嫒蔼霭岸昂敖傲奥澳八巴白柏百佰邦帮宝保葆堡豹北贝备蓓本彬斌滨冰兵炳秉波博勃伯铂渤卜才材彩采灿璨仓苍沧策岑曾昌长常畅超朝潮辰晨尘臣宸诚承城成程澄橙驰池赤崇宠初楚川传春纯淳醇慈聪丛翠存达大代丹旦单淡道德登邓迪笛帝典点殿蝶丁鼎定东冬栋董都斗笃度端敦盾多朵恩尔二发帆凡繁方芳舫飞菲非斐霏妃芬汾丰风峰锋凤奉佛夫孚扶福甫辅富复馥嘎刚港高歌格耿庚功恭公宫巩共贡构古谷固冠观光广贵桂国果海涵寒汉翰瀚航豪好浩皓颢灏禾合和河荷鹤恒衡弘宏洪鸿红虹后厚候湖虎华桦骅怀欢环寰焕煌皇辉晖徽卉惠慧蕙会汇霍基吉佳家嘉甲坚剑健建江疆蒋杰洁捷婕介金锦谨进晋京经晶精菁景靖敬静境镜炯久玖菊举俊峻骏君钧均凯楷康科可克恺坤昆琨兰岚澜蓝朗乐雷蕾磊冷黎礼理丽莉立力利励连莲炼良亮梁林琳霖临玲铃凌龄灵岭领令柳六龙隆楼露鹿禄璐路伦论罗洛马满曼茂梅美妹蒙孟梦淼妙敏民明铭鸣茗墨默木牧穆慕娜纳南楠能妮年念宁凝农女诺鸥欧沛佩朋鹏彭品平萍屏珀普七琪琦棋旗齐启绮起谦乾倩强乔巧钦琴勤青清庆琼秋求球全泉权群然冉仁任荣容蓉融如儒瑞睿润若三森沙山善尚少绍深珊莎胜升生声圣盛诗石时实士世仕守寿书舒淑树双爽顺硕思斯松颂苏素肃泰太檀坦唐堂涛韬桃腾天添田恬婷霆庭廷通同彤桐童统图土团万旺威薇巍为伟玮维卫蔚文雯稳武舞务五午悟西希熙曦锡喜霞夏仙先贤娴显宪香湘祥翔向萧晓孝笑欣心新信鑫兴星幸雄修秀旭轩萱宣璇学雪勋迅雅亚娅延严妍岩言彦艳燕扬阳洋耀叶一伊依怡宜义艺亿易逸意毅翼懿音银寅英瑛莺鹰盈莹颖影映永咏勇涌优友有佑于余雨禹语玉育钰裕煜誉元园源远苑媛缘月悦跃越云芸运韵泽增展章彰昭照哲真贞振镇征正政之芝志智致中忠钟仲舟洲珠竹祝卓子梓紫宗祖尊作佐乃茵娟娥婉娇嫦姿姬嫣妤姝婵媚丝珍珑璧瑶瑾瑜琬瑕璟璋璞珂玥珏瑗琛珺瑄萃蕊芷苓茜茹荃蔓芊杏梨樱柔廉财钻绣族纪烂日电溪浪汐霜地宇宙枫杨梧槐鸾雁麟驹牛羊熊狮象四九十千叔季次幼渊阔创开拓取奋前泊载物自不息己鉴铮钊钢锐铎镕晟昱昊昕昀晔晗曜暄暖晴旻炜炎焱烨熠燊炫烁霓霄霁垚犇众骁骐骋彪杉槿榕栩樾桓杭棠朴栎柯枝沐泓洵滢潇澈漪沁泳湛溢潆濠烈豫毓昶暮晏朔望服期凰列则勉劲加助努劭化匡半协卿原叙史右名吟呈周喆器垣培壁壮央奇奎奕姗姣孔孙宋官宥宦宽宾密寓察封射将尉小尧岳崎崖嵘州巡工左巨巫巳市布帅师庄庸张弦弼忆悠惟愉慎戎戴施朱李村杜桥榆樵水汝汪汶沈法津活派流浅浚浦淇渝温滔漫潘濮父特玄王玛班甘用由申男画益直相省眉瞻知研碧社神禧秦空竟符简管箫篮籍米粤纶羡羽老考耕肖舜艾芃芙芦芮芯花芹苇范茶荀菡萌落葛蒲薛藏行袁褚詹誓谊谭贺赛赞赫走迈遥郁郑鄂酉闻阁阿陆陈韦韩颜馨魁鲁麒黄");
+const SURL=[...SURCH], SURIX=c=>{ const i=SURL.indexOf(c); return i<0?999:i; };
+const NAMECH=new Set("不牡丹芙蓉安爱嫒蔼霭岸昂敖傲奥澳八巴白柏百佰邦帮宝保葆堡豹北贝备蓓本彬斌滨冰兵炳秉波博勃伯铂渤卜才材彩采灿璨仓苍沧策岑曾昌长常畅超朝潮辰晨尘臣宸诚承城成程澄橙驰池赤崇宠初楚川传春纯淳醇慈聪丛翠存达大代丹旦单淡道德登邓迪笛帝典点殿蝶丁鼎定东冬栋董都斗笃度端敦盾多朵恩尔二发帆凡繁方芳舫飞菲非斐霏妃芬汾丰风峰锋凤奉佛夫孚扶福甫辅富复馥嘎刚港高歌格耿庚功恭公宫巩共贡构古谷固冠观光广贵桂国果海涵寒汉翰瀚航豪好浩皓颢灏禾合和河荷鹤恒衡弘宏洪鸿红虹后厚候湖虎华桦骅怀欢环寰焕煌皇辉晖徽卉惠慧蕙会汇霍基吉佳家嘉甲坚剑健建江疆蒋杰洁捷婕介金锦谨进晋京经晶精菁景靖敬静境镜炯久玖菊举俊峻骏君钧均凯楷康科可克恺坤昆琨兰岚澜蓝朗乐雷蕾磊冷黎礼理丽莉立力利励连莲炼良亮梁林琳霖临玲铃凌龄灵岭领令柳六龙隆楼露鹿禄璐路伦论罗洛马满曼茂梅美妹蒙孟梦淼妙敏民明铭鸣茗墨默木牧穆慕娜纳南楠能妮年念宁凝农女诺鸥欧沛佩朋鹏彭品平萍屏珀普七琪琦棋旗齐启绮起谦乾倩强乔巧钦琴勤青清庆琼秋求球全泉权群然冉仁任荣容蓉融如儒瑞睿润若三森沙山善尚少绍深珊莎胜升生声圣盛诗石时实士世仕守寿书舒淑树双爽顺硕思斯松颂苏素肃泰太檀坦唐堂涛韬桃腾天添田恬婷霆庭廷通同彤桐童统图土团万旺威薇巍为伟玮维卫蔚文雯稳武舞务五午悟西希熙曦锡喜霞夏仙先贤娴显宪香湘祥翔向萧晓孝笑欣心新信鑫兴星幸雄修秀旭轩萱宣璇学雪勋迅雅亚娅延严妍岩言彦艳燕扬阳洋耀叶一伊依怡宜义艺亿易逸意毅翼懿音银寅英瑛莺鹰盈莹颖影映永咏勇涌优友有佑于余雨禹语玉育钰裕煜誉元园源远苑媛缘月悦跃越云芸运韵泽增展章彰昭照哲真贞振镇征正政之芝志智致中忠钟仲舟洲珠竹祝卓子梓紫宗祖尊作佐乃茵娟娥婉娇嫦姿姬嫣妤姝婵媚丝珍珑璧瑶瑾瑜琬瑕璟璋璞珂玥珏瑗琛珺瑄萃蕊芷苓茜茹荃蔓芊杏梨樱柔廉财钻绣族纪烂日电溪浪汐霜地宇宙枫杨梧槐鸾雁麟驹牛羊熊狮象四九十千叔季次幼渊阔创开拓取奋前泊载物自不息己鉴铮钊钢锐铎镕晟昱昊昕昀晔晗曜暄暖晴旻炜炎焱烨熠燊炫烁霓霄霁垚犇众骁骐骋彪杉槿榕栩樾桓杭棠朴栎柯枝沐泓洵滢潇澈漪沁泳湛溢潆濠烈豫毓昶暮晏朔望服期凰列则勉劲加助努劭化匡半协卿原叙史右名吟呈周喆器垣培壁壮央奇奎奕姗姣孔孙宋官宥宦宽宾密寓察封射将尉小尧岳崎崖嵘州巡工左巨巫巳市布帅师庄庸张弦弼忆悠惟愉慎戎戴施朱李村杜桥榆樵水汝汪汶沈法津活派流浅浚浦淇渝温滔漫潘濮父特玄王玛班甘用由申男画益直相省眉瞻知研碧社神禧秦空竟符简管箫篮籍米粤纶羡羽老考耕肖舜艾芃芙芦芮芯花芹苇范茶荀菡萌落葛蒲薛藏行袁褚詹誓谊谭贺赛赞赫走迈遥郁郑鄂酉闻阁阿陆陈韦韩颜馨魁鲁麒黄");
 function hanByHv(k,sur,loose){ if(!HAN) return null; const out=[];
   const hvs=o=>String(o.hv||"").split(/\s*[,;\/]\s*/);
-  const f=o=>(sur&&hoRd(o)?1e6:0)+(charFreq.get(o.c)||0)*10-o.rank;
+  const f=o=>(sur&&hoRd(o)?1e6:0)+(sur&&SURCH.has(o.c)?5e5-SURIX(o.c)*100:0)+(charFreq.get(o.c)||0)*10+(isMain(o)?5:0)-o.rank/1e6;
   for(const o of hanList) if(hvs(o).some(x=>vnKey(x)===vnKey(k))) out.push(o);
   if(!out.length&&loose&&noDia(k)) for(const o of hanList) if(hvs(o).some(x=>fkey(x)===fkey(k))) out.push(o);
-  if(!sur){ const main=out.filter(o=>{ const h=hvs(o)[0]||""; return vnKey(h)===vnKey(k)||(loose&&fkey(h)===fkey(k)); }); if(main.length) out.splice(0,out.length,...main); }
+  const isMain=o=>{ const h=hvs(o)[0]||""; return vnKey(h)===vnKey(k)||(loose&&fkey(h)===fkey(k)); };
+  if(!sur){ for(let i=out.length-1;i>=0;i--) if(!isMain(out[i])&&!(NAMECH.has(out[i].c)&&hvs(out[i]).slice(0,2).some(x=>vnKey(x)===vnKey(k)))) out.splice(i,1); }
   if(!sur){ const nc=out.filter(o=>NAMECH.has(o.c)); if(nc.length) out.splice(0,out.length,...nc); }
   else { const isHo=o=>/(^|[^\p{L}])họ([^\p{L}]|$)/u.test(o.vi+" "+o.rds.map(r=>r.viTc).join(" ")), main=o=>vnKey(hvs(o)[0]||"")===vnKey(k)||(loose&&fkey(hvs(o)[0]||"")===fkey(k));
     const good=out.filter(o=>(isHo(o)||hoRd(o))&&(main(o)||hvs(o).length>1)), sc=out.filter(o=>SURCH.has(o.c)&&main(o)&&!good.includes(o));
     out.sort((a,b)=>f(b)-f(a)); const pick=[...good,...sc]; out.splice(0,out.length,...(pick.length?pick:out.slice(0,1))); }
-  for(let i=out.length-1;i>=0;i--) if(BADNAME.test(out[i].vi+" "+out[i].rds.map(r=>r.viTc).join(" "))) out.splice(i,1);
+  for(let i=out.length-1;i>=0;i--) if(BADNAME.test(out[i].vi+" "+((out[i].rds[0]||{}).viTc||""))) out.splice(i,1);
   return out.sort((a,b)=>f(b)-f(a)).slice(0,10).map(o=>{ const r=sur&&hoRd(o); const py=capW(r&&r.cz?r.cz:o.main); return {c:o.c,py,boi:autoBoi(py),src:"han"}; }); }
 // Biến thanh: chữ đứng trước đổi thanh (1→1, 2→6, 3→2, 4→8, 5→7, 6→7, 7→7, 8→4), chữ cuối giữ thanh gốc.
 // Dấu bồi theo thanh: 1 không dấu, 2·5·8 sắc, 3·4 nặng, 6 hỏi, 7 huyền.
@@ -995,7 +997,7 @@ function viewTen(params){
         return {sur,nm,hx}; };
       let got=get(false); if(!got.sur.length&&!got.nm.length&&!got.hx.length&&noDia(t)) got=get(true);
       const {sur,nm,hx}=got;
-      const seen=new Set(), c=[]; for(const x of isSur?[...sur,...hx.slice(0,sur.length?2:6),...(sur.length||hx.length?[]:nm)]:[...nm,...hx.slice(0,nm.length?3:8)]){ const k=x.src==="han"?x.c:x.c+"|"+x.py; if(!seen.has(k)&&!(x.src==="han"&&c.some(y=>y.c===x.c))){ seen.add(k); c.push(x); } }
+      const seen=new Set(), c=[]; for(const x of isSur?[...[...sur,...hx.slice(0,sur.length?3:6)].map((x,i)=>[x,i]).sort((a,b)=>Math.min(SURIX(a[0].c),300)-Math.min(SURIX(b[0].c),300)||a[1]-b[1]).map(a=>a[0]),...(sur.length||hx.length?[]:nm)]:[...nm,...hx.slice(0,nm.length?3:8)]){ const k=x.src==="han"?x.c:x.c+"|"+x.py; if(!seen.has(k)&&!(x.src==="han"&&c.some(y=>y.c===x.c))){ seen.add(k); c.push(x); } }
       parts.push({t,kind:isSur?"Họ":(i===toks.length-1?"Tên":"Tên đệm"),c}); });
     if(needHanData){ loadHan().then(run).catch(()=>{}); }
     parts.forEach((p,i)=>{ if(!(pick[i]>=0&&pick[i]<p.c.length)) pick[i]=0; });
