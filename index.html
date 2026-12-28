@@ -881,18 +881,25 @@ function nameIndexes(){
 }
 const lookupIdx=(m,k)=>m.get(vnKey(k))||m.get("~"+fkey(k))||[];
 const hoRd=o=>o.rds.find(r=>/(^|[^a-zà-ỹ])họ([^a-zà-ỹ]|$)/i.test(r.viTc+" "+r.vi)||/姓/.test(r.zh));
+// chữ nghĩa xấu không đề xuất làm tên
+const BADNAME=/cứt|phân\b|ỉa|đái|nước tiểu|rắm|xác chết|tử thi|thây|chết|bệnh|nhọt|ghẻ|ung thư|điếm|dâm/i;
+// tên đệm quen thuộc của người Việt gốc Hoa
+const PRESET={"thị":{c:"氏",py:"Si6",tag:"Nữ"}};
 function hanByHv(k,sur){ if(!HAN) return null; const out=[];
   const hvs=o=>String(o.hv||"").split(/\s*[,;\/]\s*/);
   for(const o of hanList) if(hvs(o).some(x=>vnKey(x)===vnKey(k))) out.push(o);
   if(!out.length) for(const o of hanList) if(hvs(o).some(x=>fkey(x)===fkey(k))) out.push(o);
+  for(let i=out.length-1;i>=0;i--) if(BADNAME.test(out[i].vi+" "+out[i].rds.map(r=>r.viTc).join(" "))) out.splice(i,1);
   const f=o=>(sur&&hoRd(o)?1e6:0)+(charFreq.get(o.c)||0)*10-o.rank;
   return out.sort((a,b)=>f(b)-f(a)).slice(0,10).map(o=>{ const r=sur&&hoRd(o); const py=capW(r&&r.cz?r.cz:o.main); return {c:o.c,py,boi:autoBoi(py),src:"han"}; }); }
 // Biến thanh: chữ đứng trước đổi thanh (1→1, 2→6, 3→2, 4→8, 5→7, 6→7, 7→7, 8→4), chữ cuối giữ thanh gốc.
 // Dấu bồi theo thanh: 1 không dấu, 2·5·8 sắc, 3·4 nặng, 6 hỏi, 7 huyền.
 const SANDHI={1:1,2:6,3:2,4:8,5:7,6:7,7:7,8:4}, BMARK={1:"",2:"\u0301",3:"\u0323",4:"\u0323",5:"\u0301",6:"\u0309",7:"\u0300",8:"\u0301"};
+// thay dấu thanh, đặt sau dấu mũ/trăng/móc để ghép lại đúng (ệ → ế, không thành é̂)
+function setMark(w,m){ const d=w.normalize("NFD"); let i=d.search(/[\u0300\u0301\u0303\u0309\u0323]/); if(i<0) return w;
+  let t=d.slice(0,i)+d.slice(i+1); while(i<t.length&&/[\u0302\u0306\u031B]/.test(t[i])) i++; return (t.slice(0,i)+m+t.slice(i)).normalize("NFC"); }
 function boiSandhi(boi,py){ const t=+(String(py).match(/(\d)\D*$/)||[])[1], nt=SANDHI[t]; if(!nt||nt===t||!boi) return boi;
-  return String(boi).split(/\s+/).map(w=>{ const d=w.normalize("NFD"), i=d.search(/[\u0300\u0301\u0303\u0309\u0323]/); if(i<0) return w;
-    return (d.slice(0,i)+BMARK[nt]+d.slice(i+1)).normalize("NFC"); }).join(" "); }
+  return String(boi).split(/\s+/).map(w=>setMark(w,BMARK[nt])).join(" "); }
 // Bồi tự động từ phiên âm: học từng âm tiết (phiên âm → bồi) trong chính từ điển
 let boiTab=null;
 const TMARK=/[\u0300\u0301\u0303\u0309\u0323]/;
@@ -906,7 +913,7 @@ function autoBoi(py){ if(!boiTab) buildBoiTab(); const out=[];
   for(const x of String(py||"").trim().split(/\s+/)){ const k=x.toLowerCase(); let v=boiTab.get(k);
     if(!v){ const base=k.replace(/\d$/,""), t=+k.slice(-1); let tpl=null;
       for(let d=1;d<=8&&!tpl;d++){ const c=boiTab.get(base+d); if(c&&TMARK.test(c.normalize("NFD"))) tpl=c; }
-      if(!tpl||!BMARK.hasOwnProperty(t)) return ""; const n=tpl.normalize("NFD"), i=n.search(TMARK); v=(n.slice(0,i)+BMARK[t]+n.slice(i+1)).normalize("NFC"); }
+      if(!tpl||!BMARK.hasOwnProperty(t)) return ""; v=setMark(tpl,BMARK[t]); }
     out.push(v.charAt(0).toUpperCase()+v.slice(1)); }
   return out.join(" "); }
 function viewTen(params){
@@ -928,7 +935,8 @@ function viewTen(params){
     let needHanData=false;
     const fq=x=>[...x.c].reduce((n,ch)=>n+(charFreq.get(ch)||0),0);
     toks.forEach((t,i)=>{ const isSur=i===0&&toks.length>1;
-      const sur=isSur?lookupIdx(surIdx,t):[], nm=lookupIdx(nameIdx,t).slice().sort((a,b)=>fit(b.tag)-fit(a.tag)||fq(b)-fq(a)||(a.alt||0)-(b.alt||0));
+      const pre=!isSur&&PRESET[vnKey(t)]?[{...PRESET[vnKey(t)],boi:autoBoi(PRESET[vnKey(t)].py)}]:[];
+      const sur=isSur?lookupIdx(surIdx,t):[], nm=[...pre,...(nameIdx.get(vnKey(t))||(!pre.length&&!(HAN&&hanByHv(t,false)?.length)?nameIdx.get("~"+fkey(t)):null)||[])].slice().sort((a,b)=>fit(b.tag)-fit(a.tag)||fq(b)-fq(a)||(a.alt||0)-(b.alt||0));
       let hx=(HAN||(isSur?!sur.length:!nm.length))?hanByHv(t,isSur):[]; if(hx===null){ needHanData=true; hx=[]; }
       const seen=new Set(), c=[]; for(const x of isSur?[...sur,...hx.slice(0,sur.length?2:6),...nm]:[...nm,...hx.slice(0,nm.length?3:8)]){ const k=x.src==="han"?x.c:x.c+"|"+x.py; if(!seen.has(k)&&!(x.src==="han"&&c.some(y=>y.c===x.c))){ seen.add(k); c.push(x); } }
       parts.push({t,kind:i===0&&toks.length>1?"Họ":(i===toks.length-1?"Tên":"Tên đệm"),c}); });
