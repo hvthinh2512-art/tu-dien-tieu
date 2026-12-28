@@ -128,6 +128,8 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .rgrid small{font-size:.72rem;color:var(--muted);line-height:1.2;align-self:center}
 .rgrid b{white-space:nowrap}
 .pinz{color:#8a5a12;font-weight:600}
+.boiz{color:var(--muted);font-weight:600}
+.rdcard .hd .boiz{font-size:1.15rem}
 .rdcard .hd .pinz{font-size:1.15rem;padding:2px 10px;border-radius:8px;background:#fbf1de}
 .rnote{font-size:.8rem;color:var(--muted);margin-top:-6px}
 .rnote i{font-style:normal;color:var(--seal);font-weight:700}
@@ -855,9 +857,9 @@ function chuHtml(o){
   const inDict=words.filter(w=>(w.han||"").includes(o.c)||(w.han2||"").includes(o.c)||(o.fan&&(w.han||"").includes(o.fan))).sort((a,b)=>[...(a.han||"")].length-[...(b.han||"")].length||a.order-b.order);
   return `<div class="chu"><div class="hhero"><div class="mizi">${esc(o.c)}</div><div class="info">
       <div class="rd">${rds.map(x=>`<span>${pyHtml(x)}</span>`).join("<span class='muted'>·</span>")}</div>
-      <dl class="kv">${(()=>{ const ps=[...new Set(o.rds.map(r=>r.pin).filter(Boolean))]; return ps.length?`<dt>Pinyin</dt><dd><b class="pinz">${ps.map(esc).join(", ")}</b></dd>`:""; })()}${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.hv?`<dt>Hán Việt</dt><dd><b>${esc(o.hv)}</b></dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
+      <dl class="kv">${(()=>{ const ps=[...new Set(o.rds.map(r=>r.pin).filter(Boolean))]; return ps.length?`<dt>Pinyin</dt><dd><b class="pinz">${ps.map(esc).join(", ")}</b></dd>`:""; })()}${(()=>{ const bs=[...new Set(rds.map(x=>autoBoi(x)).filter(Boolean))]; return bs.length?`<dt>Âm bồi</dt><dd><b class="boiz">${bs.map(esc).join(" · ")}</b></dd>`:""; })()}${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.hv?`<dt>Hán Việt</dt><dd><b>${esc(o.hv)}</b></dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
     ${o.rds.map((r,i)=>{ const homo=r.cz?[...(hanBySyl.get(r.cz)||[])].filter(x=>x!==o).sort(byRank).slice(0,30):[];
-      return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.pin?`<span class="pinz" title="Pinyin (âm Phổ Thông)">${esc(r.pin)}</span>`:""}${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
+      return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.cz&&autoBoi(r.cz)?`<span class="boiz" title="Âm bồi">${esc(autoBoi(r.cz))}</span>`:""}${r.pin?`<span class="pinz" title="Pinyin (âm Phổ Thông)">${esc(r.pin)}</span>`:""}${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
         ${r.viTc?`<div><b>${esc(r.viTc)}</b></div>`:""}
         <div class="rgrid">${REGIONS.map(([k,l])=>`<div class="${r[k]&&norm(r[k])!==r.cz?"diff":""}"><small>${l}</small><b>${r[k]?pyHtml(norm(r[k])):"—"}</b></div>`).join("")}</div>
         ${REGIONS.some(([k])=>r[k]&&norm(r[k])!==r.cz)?`<div class="rnote"><i>Chữ đỏ</i>: vùng đó đọc khác giọng Triều Châu.</div>`:""}
