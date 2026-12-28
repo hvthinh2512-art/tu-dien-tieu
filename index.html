@@ -158,10 +158,14 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .homo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .homo a{font-family:var(--f-han);font-size:1.2rem;padding:2px 8px;border-radius:8px;background:var(--surface)}
 .homo a:hover{background:var(--primary-soft)}
-.pwl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 14px;align-items:baseline;font-size:.95rem}
-.pwl .h{font-family:var(--f-han);font-size:1.12rem}
-.pwl .p{color:var(--primary-deep);font-weight:500}
-@media (max-width:560px){.pwl{grid-template-columns:auto minmax(0,1fr)}.pwl .v{grid-column:1/-1;margin:-4px 0 4px;color:var(--muted)}}
+.pwl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem}
+.pwi{display:grid;grid-template-columns:7.5em 12em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:9px 14px;text-decoration:none;color:inherit}
+.pwi+.pwi{border-top:1px solid var(--line)}
+.pwi:hover{background:var(--primary-soft)}
+.pwi .h{font-family:var(--f-han);font-size:1.15rem;color:var(--ink)}
+.pwi .p{color:var(--primary-deep);font-weight:600}
+.pwi .v{color:var(--muted);line-height:1.45}
+@media (max-width:560px){.pwi{grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:9px 12px}.pwi .h{font-size:1.1rem}.pwi .v{grid-column:1/-1;font-size:.92rem}}
 .exbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
 .exbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
 .exbar button[aria-pressed="false"]{opacity:.45;text-decoration:line-through;background:var(--surface)}
@@ -886,7 +890,7 @@ function chuHtml(o){
         <div class="rgrid">${REGIONS.map(([k,l])=>`<div class="${r[k]&&norm(r[k])!==r.cz?"diff":""}"><small>${l}</small><b>${r[k]?pyHtml(norm(r[k])):"—"}</b></div>`).join("")}</div>
         ${REGIONS.some(([k])=>r[k]&&norm(r[k])!==r.cz)?`<div class="rnote"><i>Chữ đỏ</i>: vùng đó đọc khác giọng Triều Châu.</div>`:""}
         ${homo.length?`<div class="homo"><span class="lbl" style="margin:0 4px 0 0">Đồng âm</span>${homo.map(x=>`<a href="#chu/${encodeURIComponent(x.c)}" title="${esc(x.hv||"")}">${esc(x.c)}</a>`).join("")}</div>`:""}
-        ${r.words.length?`<div><div class="lbl" style="margin-bottom:8px">Phối từ · ${r.words.length}</div><div class="pwl">${r.words.map(x=>`<a class="h" href="#?q=${encodeURIComponent(x.h)}">${esc(x.h)}</a><span class="p">${pyHtml(x.p)}</span><span class="v">${esc(x.v)}</span>`).join("")}</div></div>`:""}
+        ${r.words.length?`<div><div class="lbl" style="margin-bottom:8px">Phối từ · ${r.words.length}</div><div class="pwl">${r.words.map(x=>`<a class="pwi" href="#?q=${encodeURIComponent(x.h)}"><span class="h">${esc(x.h)}</span><span class="p">${pyHtml(x.p)}</span><span class="v">${esc(x.v)}</span></a>`).join("")}</div></div>`:""}
         ${r.ex?`<div class="note"><b>Ví dụ</b><span>${esc(r.ex)}</span></div>`:""}
         ${r.zh?`<div class="note"><b>Ghi chú</b><span class="han">${esc(r.zh)}</span></div>`:""}</section>`; }).join("")}
     <section class="sec"><h2 class="h2">Trong từ điển có chữ <span class="han">${esc(o.c)}</span> <span class="muted" style="font-weight:500;font-size:.9rem">· ${inDict.length} từ</span></h2>
