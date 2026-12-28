@@ -110,6 +110,21 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .hhero{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
 .hhero .info{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
 .hhero .rd{font-size:1.5rem;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rdcard{scroll-margin-top:84px}
+.rdcard.flash{animation:rdflash 1.2s ease}
+@keyframes rdflash{0%{box-shadow:0 0 0 3px var(--primary)}100%{box-shadow:0 0 0 0 transparent}}
+.hvl{font-size:.8rem;color:var(--faint);font-weight:600;margin-bottom:2px}
+.hvbig{font-size:1.5rem;font-weight:700;line-height:1.3}
+.rdtab{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);overflow:hidden;margin:18px 0 4px}
+.rdtab-h,.rdrow{display:grid;grid-template-columns:minmax(96px,1.1fr) minmax(80px,1fr) minmax(80px,1fr) 2fr;align-items:center;gap:10px;padding:10px 18px}
+.rdtab-h{font-size:.8rem;color:var(--faint);font-weight:600;background:var(--surface);padding-top:8px;padding-bottom:8px}
+.rdrow{border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rdrow:hover{background:var(--primary-soft)}
+.rdrow .r{font-size:1.35rem}
+.rdrow .b{font-size:1.1rem;color:var(--muted);font-weight:600}
+.rdrow .p{font-size:1.1rem;color:#8a5a12;font-weight:600}
+.rdrow .tg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:560px){.rdtab-h,.rdrow{grid-template-columns:1fr 1fr 1fr;padding:10px 14px;gap:6px 8px}.rdtab-h span:last-child{display:none}.rdrow .tg{grid-column:1/-1;justify-content:flex-start}.rdrow .r{font-size:1.2rem}.hvbig{font-size:1.25rem}}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:.98rem}
 .kv dt{color:var(--muted);font-size:.86rem;padding-top:2px}
 .kv dd{margin:0}
@@ -397,7 +412,7 @@ const fold=s=>norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/�
 const toks=s=>norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clean=v=>v==null?"":String(v).trim();
-const pyHtml=s=>esc(s).replace(/([A-Za-zÀ-ỹ])([0-9])/g,'$1<sup class="t">$2</sup>');
+const pyHtml=s=>esc(s).replace(/([A-Za-zÀ-ỹ)])([0-9])/g,'$1<sup class="t">$2</sup>');
 const tilde=(s,rep)=>s?esc(s).replace(/~/g,rep?`<mark class="hw">${esc(rep)}</mark>`:'<mark class="hw">~</mark>'):"";
 const isHan=s=>/\p{Script=Han}/u.test(s);
 // Phụ âm đầu; vần mũi tự thành âm tiết (Dng, Hng, Hm…) vẫn tính theo phụ âm đứng trước.
@@ -856,10 +871,11 @@ function chuHtml(o){
   const rds=[...new Set(o.rds.map(r=>r.cz).filter(Boolean))];
   const inDict=words.filter(w=>(w.han||"").includes(o.c)||(w.han2||"").includes(o.c)||(o.fan&&(w.han||"").includes(o.fan))).sort((a,b)=>[...(a.han||"")].length-[...(b.han||"")].length||a.order-b.order);
   return `<div class="chu"><div class="hhero"><div class="mizi">${esc(o.c)}</div><div class="info">
-      <div class="rd">${rds.map(x=>`<span>${pyHtml(x)}</span>`).join("<span class='muted'>·</span>")}</div>
-      <dl class="kv">${(()=>{ const ps=[...new Set(o.rds.map(r=>r.pin).filter(Boolean))]; return ps.length?`<dt>Pinyin</dt><dd><b class="pinz">${ps.map(esc).join(", ")}</b></dd>`:""; })()}${(()=>{ const bs=[...new Set(rds.map(x=>autoBoi(x)).filter(Boolean))]; return bs.length?`<dt>Âm bồi</dt><dd><b class="boiz">${bs.map(esc).join(" · ")}</b></dd>`:""; })()}${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.hv?`<dt>Hán Việt</dt><dd><b>${esc(o.hv)}</b></dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
+      ${o.hv?`<div><div class="hvl">Hán Việt</div><div class="hvbig">${esc(o.hv)}</div></div>`:""}
+      <dl class="kv">${o.fan?`<dt>Phồn thể</dt><dd class="han" style="font-size:1.3rem">${esc(o.fan)}</dd>`:""}${o.vi?`<dt>Nghĩa</dt><dd>${esc(o.vi)}</dd>`:""}</dl></div></div>
+    ${o.rds.length?`<section class="rdtab"><div class="rdtab-h"><span>Âm Triều Châu</span><span>Bồi</span><span>Pinyin</span><span></span></div>${o.rds.map((r,i)=>`<a class="rdrow" href="#" data-rd="${i}"><b class="r">${pyHtml(r.cz||"—")}</b><span class="b">${esc(r.cz?[...new Set(autoBoi(r.cz).split(/\s*\/\s*/))].join(" / "):"")||"—"}</span><span class="p">${esc(r.pin||"—")}</span><span class="tg">${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}</span></a>`).join("")}</section>`:""}
     ${o.rds.map((r,i)=>{ const homo=r.cz?[...(hanBySyl.get(r.cz)||[])].filter(x=>x!==o).sort(byRank).slice(0,30):[];
-      return `<section class="rdcard"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.cz&&autoBoi(r.cz)?`<span class="boiz" title="Âm bồi">${esc(autoBoi(r.cz))}</span>`:""}${r.pin?`<span class="pinz" title="Pinyin (âm Phổ Thông)">${esc(r.pin)}</span>`:""}${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
+      return `<section class="rdcard" id="rd-${i}"><div class="hd"><span class="big">${pyHtml(r.cz||"—")}</span>${r.cz&&autoBoi(r.cz)?`<span class="boiz" title="Âm bồi">${esc(autoBoi(r.cz))}</span>`:""}${r.pin?`<span class="pinz" title="Pinyin (âm Phổ Thông)">${esc(r.pin)}</span>`:""}${r.loai?`<span class="tag">${esc(LOAI[r.loai]||r.loai)}</span>`:""}${r.muc?`<span class="tag gray">${esc(r.muc.replace(/^\d+\s*-\s*/,""))}</span>`:""}${r.muon?`<span class="tag gray">Mượn âm chữ <span class="han">${esc(r.muon)}</span></span>`:""}</div>
         ${r.viTc?`<div><b>${esc(r.viTc)}</b></div>`:""}
         <div class="rgrid">${REGIONS.map(([k,l])=>`<div class="${r[k]&&norm(r[k])!==r.cz?"diff":""}"><small>${l}</small><b>${r[k]?pyHtml(norm(r[k])):"—"}</b></div>`).join("")}</div>
         ${REGIONS.some(([k])=>r[k]&&norm(r[k])!==r.cz)?`<div class="rnote"><i>Chữ đỏ</i>: vùng đó đọc khác giọng Triều Châu.</div>`:""}
@@ -870,6 +886,7 @@ function chuHtml(o){
     <section class="sec"><h2 class="h2">Trong từ điển có chữ <span class="han">${esc(o.c)}</span> <span class="muted" style="font-weight:500;font-size:.9rem">· ${inDict.length} từ</span></h2>
       ${inDict.length?`<div class="side">${miniList(inDict.slice(0,20))}</div>${inDict.length>20?`<a class="btn" style="margin-top:10px" href="#?q=${encodeURIComponent(o.c)}">Xem tất cả ${inDict.length} từ</a>`:""}`:`<div class="muted">Chưa có từ nào.</div>`}</section></div>`;
 }
+document.addEventListener("click",e=>{ const a=e.target.closest(".rdrow"); if(!a) return; e.preventDefault(); const s=document.getElementById("rd-"+a.dataset.rd); if(s){ s.scrollIntoView({behavior:"smooth",block:"start"}); s.classList.remove("flash"); void s.offsetWidth; s.classList.add("flash"); } });
 function viewChu(c){
   if(needHan()) return;
   const o=findChar(c);
@@ -935,7 +952,7 @@ function buildBoiTab(){ const cnt=new Map();
   for(const n of NAMES){ feed(n.py,n.boi); feed(n.py2,n.boi2); feed(n.py3,n.boi3); }
   boiTab=new Map(); for(const [k,m] of cnt) boiTab.set(k,[...m].sort((a,b)=>b[1]-a[1])[0][0]); }
 function autoBoi(py){ if(!boiTab) buildBoiTab(); const out=[];
-  for(const x of String(py||"").trim().split(/\s+/)){ const k=x.toLowerCase(); let v=boiTab.get(k);
+  for(const x of String(py||"").trim().split(/\s+/)){ if(/^[\/,;·|]+$/.test(x)){ out.push(x); continue; } const k=x.toLowerCase(); let v=boiTab.get(k)||(k.includes("(n)")?boiTab.get(k.replace("(n)","n"))||boiTab.get(k.replace("(n)","")):null);
     if(!v){ const base=k.replace(/\d$/,""), t=+k.slice(-1); let tpl=null;
       for(let d=1;d<=8&&!tpl;d++){ const c=boiTab.get(base+d); if(c&&TMARK.test(c.normalize("NFD"))) tpl=c; }
       if(!tpl||!BMARK.hasOwnProperty(t)) return ""; v=setMark(tpl,BMARK[t]); }
