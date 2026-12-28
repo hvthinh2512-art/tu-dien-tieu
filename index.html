@@ -877,7 +877,7 @@ function nameIndexes(){
   const add=(m,k,v)=>{ for(const key of [vnKey(k),"~"+fkey(k)]){ if(!m.has(key)) m.set(key,[]); const a=m.get(key); if(!a.some(x=>x.c===v.c&&x.py===v.py)) a.push(v); } };
   for(const w of words){ if(!w.han||!(w.topics&&(w.topics.has("Họ")||w.topics.has("Họ, tên người")))) continue;
     for(const s of w.senses) for(const x of String(s.vi1||"").matchAll(/(?:^|[;,]\s*)họ\s+([^;,()]+)/gi)) for(const k0 of x[1].split("/")){ const k=k0.trim(); if(k&&k.split(/\s+/).length<=2) add(surIdx,k,{c:w.han,py:w.py,boi:w.boi,href:wordHref(w)}); } }
-  for(const n of NAMES) for(const hv of String(n.hv||"").split(/\s*[\/,;]\s*/)) if(hv) add(nameIdx,hv,{c:n.chu,py:n.py,boi:n.boi,tag:n.tag,alt:[[n.py2,n.boi2],[n.py3,n.boi3]].filter(a=>a[0])});
+  for(const n of NAMES) for(const hv of String(n.hv||"").split(/\s*[\/,;]\s*/)) if(hv) [[n.py,n.boi],[n.py2,n.boi2],[n.py3,n.boi3]].forEach(([py,boi],k)=>{ if(py) add(nameIdx,hv,{c:n.chu,py,boi,tag:n.tag,alt:k}); });
 }
 const lookupIdx=(m,k)=>m.get(vnKey(k))||m.get("~"+fkey(k))||[];
 const hoRd=o=>o.rds.find(r=>/(^|[^a-zà-ỹ])họ([^a-zà-ỹ]|$)/i.test(r.viTc+" "+r.vi)||/姓/.test(r.zh));
@@ -885,6 +885,12 @@ function hanByHv(k,sur){ if(!HAN) return null; const out=[];
   for(const o of hanList) if(String(o.hv||"").split(/\s*[,;\/]\s*/).some(x=>vnKey(x)===vnKey(k)||fkey(x)===fkey(k))) out.push(o);
   const f=o=>(sur&&hoRd(o)?1e6:0)+(charFreq.get(o.c)||0)*10-o.rank;
   return out.sort((a,b)=>f(b)-f(a)).slice(0,10).map(o=>{ const r=sur&&hoRd(o); return {c:o.c,py:capW(r&&r.cz?r.cz:o.main),boi:"",src:"han"}; }); }
+// Biến thanh: chữ đứng trước đổi thanh (1→1, 2→6, 3→2, 4→8, 5→7, 6→7, 7→7, 8→4), chữ cuối giữ thanh gốc.
+// Dấu bồi theo thanh: 1 không dấu, 2·5·8 sắc, 3·4 nặng, 6 hỏi, 7 huyền.
+const SANDHI={1:1,2:6,3:2,4:8,5:7,6:7,7:7,8:4}, BMARK={1:"",2:"\u0301",3:"\u0323",4:"\u0323",5:"\u0301",6:"\u0309",7:"\u0300",8:"\u0301"};
+function boiSandhi(boi,py){ const t=+(String(py).match(/(\d)\D*$/)||[])[1], nt=SANDHI[t]; if(!nt||nt===t||!boi) return boi;
+  return String(boi).split(/\s+/).map(w=>{ const d=w.normalize("NFD"), i=d.search(/[\u0300\u0301\u0303\u0309\u0323]/); if(i<0) return w;
+    return (d.slice(0,i)+BMARK[nt]+d.slice(i+1)).normalize("NFC"); }).join(" "); }
 function viewTen(params){
   nameIndexes();
   const g=["nam","nu"].includes(params.get("g"))?params.get("g"):"";
@@ -904,23 +910,21 @@ function viewTen(params){
     let needHanData=false;
     const fq=x=>[...x.c].reduce((n,ch)=>n+(charFreq.get(ch)||0),0);
     toks.forEach((t,i)=>{ const isSur=i===0&&toks.length>1;
-      const sur=isSur?lookupIdx(surIdx,t):[], nm=lookupIdx(nameIdx,t).slice().sort((a,b)=>fit(b.tag)-fit(a.tag)||fq(b)-fq(a));
+      const sur=isSur?lookupIdx(surIdx,t):[], nm=lookupIdx(nameIdx,t).slice().sort((a,b)=>fit(b.tag)-fit(a.tag)||fq(b)-fq(a)||(a.alt||0)-(b.alt||0));
       let hx=(HAN||(isSur?!sur.length:!nm.length))?hanByHv(t,isSur):[]; if(hx===null){ needHanData=true; hx=[]; }
-      const seen=new Set(), c=[]; for(const x of isSur?[...sur,...hx.slice(0,sur.length?2:6),...nm]:[...nm,...hx.slice(0,nm.length?3:8)]) if(!seen.has(x.c)){ seen.add(x.c); c.push(x); }
+      const seen=new Set(), c=[]; for(const x of isSur?[...sur,...hx.slice(0,sur.length?2:6),...nm]:[...nm,...hx.slice(0,nm.length?3:8)]){ const k=x.src==="han"?x.c:x.c+"|"+x.py; if(!seen.has(k)&&!(x.src==="han"&&c.some(y=>y.c===x.c))){ seen.add(k); c.push(x); } }
       parts.push({t,kind:i===0&&toks.length>1?"Họ":(i===toks.length-1?"Tên":"Tên đệm"),c}); });
     if(needHanData){ loadHan().then(run).catch(()=>{}); }
     parts.forEach((p,i)=>{ if(!(pick[i]>=0&&pick[i]<p.c.length)) pick[i]=0; });
     const sel=parts.map((p,i)=>p.c[pick[i]]).filter(Boolean), full=sel.length===parts.length;
     const capT=t=>t.replace(/(^|\s)\p{L}/gu,m=>m.toUpperCase());
     box.innerHTML=`${sel.length?`<div class="nres"><div class="lb">${esc(capT(s))}</div><div class="c">${sel.map(x=>esc(x.c)).join("")}</div>
-        <div class="py">${sel.map(x=>pyHtml(x.py)).join(" ")}</div>${sel.every(x=>x.boi)?`<div class="bo">${sel.map(x=>esc(x.boi)).join(" ")}</div>`:""}
-        ${full?"":`<div class="muted" style="font-size:.85rem">Còn chữ chưa tìm được, xem bên dưới.</div>`}
-        <button type="button" class="btn" id="tcp">${ico("link")}Chép link</button></div>`:""}
+        <div class="py">${sel.map(x=>pyHtml(x.py)).join(" ")}</div>${sel.every(x=>x.boi)?`<div class="bo">${sel.map((x,i)=>esc(i<sel.length-1?boiSandhi(x.boi,x.py):x.boi)).join(" ")}</div>`:""}
+        ${full?"":`<div class="muted" style="font-size:.85rem">Còn chữ chưa tìm được, xem bên dưới.</div>`}</div>`:""}
       ${parts.map((p,i)=>`<section class="sec nsec"><div class="lbl">${esc(capT(p.t))} · ${p.kind}</div>
-        ${p.c.length?`<div class="nchips">${p.c.map((x,j)=>`<button type="button" class="nchip${j===pick[i]?" on":""}${fit(x.tag)?"":" dim"}" data-i="${i}" data-j="${j}"><span class="c">${esc(x.c)}</span><span class="p">${pyHtml(x.py)}</span>${x.boi?`<span class="b">${esc(x.boi)}</span>`:""}${x.tag&&x.tag!=="Cả hai"?`<small>${esc(x.tag)}</small>`:""}${x.alt&&x.alt.length?`<small>còn đọc ${x.alt.map(a=>pyHtml(a[0])).join(", ")}</small>`:""}${x.src==="han"?`<small>từ mục Hán tự</small>`:""}</button>`).join("")}${HAN?"":`<button type="button" class="nchip more" data-more="1"><span class="c">…</span><small>Chữ khác</small></button>`}</div>`
+        ${p.c.length?`<div class="nchips">${p.c.map((x,j)=>`<button type="button" class="nchip${j===pick[i]?" on":""}${fit(x.tag)?"":" dim"}" data-i="${i}" data-j="${j}"><span class="c">${esc(x.c)}</span><span class="p">${pyHtml(x.py)}</span>${x.boi?`<span class="b">${esc(x.boi)}</span>`:""}${x.tag&&x.tag!=="Cả hai"?`<small>${esc(x.tag)}</small>`:""}${x.alt?`<small>cách đọc ${x.alt+1}</small>`:""}${x.src==="han"?`<small>từ mục Hán tự</small>`:""}</button>`).join("")}${HAN?"":`<button type="button" class="nchip more" data-more="1"><span class="c">…</span><small>Chữ khác</small></button>`}</div>`
           :`<div class="muted">${needHanData?"Đang tìm…":`Chưa có chữ cho “${esc(p.t)}”. Kiểm tra lại dấu, ví dụ Ánh khác Anh.`}</div>`}</section>`).join("")}`;
     box.querySelectorAll(".nchip").forEach(b=>b.onclick=()=>{ if(b.dataset.more){ b.querySelector("small").textContent="Đang tải…"; loadHan().then(run).catch(()=>toast("Không tải được dữ liệu Hán tự")); return; } pick[+b.dataset.i]=+b.dataset.j; run(); setHashQuiet(url()); });
-    const cp=$("tcp"); if(cp) cp.onclick=()=>{ navigator.clipboard?.writeText(location.href.split("#")[0]+url()).then(()=>toast("Đã chép link"),()=>toast("Không chép được")); };
   }
   let tm; q.addEventListener("input",()=>{ clearTimeout(tm); tm=setTimeout(()=>{ pick=[]; run(); setHashQuiet(url()); },200); });
   $("tqx").onclick=()=>{ q.value=""; pick=[]; run(); setHashQuiet(url()); q.focus(); };
