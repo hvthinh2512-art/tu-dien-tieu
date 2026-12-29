@@ -2,7 +2,7 @@
 
 Website tra từ tiếng Triều Châu (Tiều): tra theo chữ Hán, phiên âm chuẩn, phiên âm bồi, nghĩa tiếng Việt hoặc tiếng Phổ Thông.
 
-Toàn bộ dữ liệu nằm trong file **`tu-dien.xlsx`**. Website đọc thẳng file này, nên muốn bổ sung từ thì chỉ cần thay file.
+File Excel gốc chỉ lưu trên máy tác giả, không đăng lên web. Muốn cập nhật thì vào mục Quản trị, chọn file Excel và bấm Đăng.
 
 ## Cập nhật từ điển
 
@@ -12,7 +12,7 @@ Vào mục **Quản trị** ở thanh dưới, đăng nhập bằng mật khẩu
 - *Thay toàn bộ bằng file này*: khi file là bản đầy đủ nhất.
 - File nhiều sheet: chỉ đọc sheet có dòng tiêu đề từ điển, bỏ qua sheet ghi chú.
 
-Các file dữ liệu: `tu-dien.xlsx` (bản gốc) và `tu-dien.json` (bản gọn để trang tải nhanh, tự tạo lại mỗi lần đăng). Nếu thay `tu-dien.xlsx` bằng tay trên GitHub, trang tự nhận ra và đọc file Excel.
+Các file dữ liệu trên web: `tu-dien.json` và `han-tu.json`, tự tạo lại mỗi lần đăng từ mục Quản trị.
 
 ## Cấu trúc cột trong file Excel
 

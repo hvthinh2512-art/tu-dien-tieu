@@ -1,0 +1,7 @@
+# ai.txt — Từ điển Tiếng Tiều
+# Không cho phép dùng bất kỳ nội dung hay dữ liệu nào của trang này để huấn luyện,
+# tinh chỉnh, hay làm dữ liệu cho hệ thống trí tuệ nhân tạo (AI), dưới mọi hình thức.
+User-Agent: *
+Disallow: /
+Disallow: *.json
+Disallow: *.xlsx

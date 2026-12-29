@@ -6,7 +6,7 @@
 <title>Từ điển Tiếng Tiều</title>
 <meta name="description" content="Tra từ tiếng Triều Châu (Tiều) theo chữ Hán, phiên âm, phiên âm bồi và nghĩa tiếng Việt.">
 <meta name="theme-color" content="#fdfcf9">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b5342a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -383,7 +383,7 @@ details.help code{background:#fff;border-radius:6px;padding:1px 6px}
 
 <script>
 (() => {
-// Dữ liệu: tu-dien.xlsx là bản gốc. tu-dien.json là bản gọn để trang tải nhanh, được tạo lại mỗi lần quản trị viên đăng dữ liệu.
+// Dữ liệu: file Excel gốc chỉ nằm trên máy quản trị viên, không đăng lên web. Web chỉ dùng tu-dien.json (tạo lại mỗi lần đăng).
 const DATA_FILE="tu-dien.xlsx", JSON_FILE="tu-dien.json", ADMIN_FILE="admin.json", HAN_FILE="han-tu.json";
 // Sheet "Tra Hán tự"
 const HFIELDS=[["jian","Giản thể"],["fan","Phồn thể"],["hv","Âm Hán Việt"],["vi","Nghĩa tiếng Việt"],["viTc","Nghĩa tiếng Tiều"],["cz","Triều Châu"],["st","Sán Đầu"],
@@ -1261,12 +1261,11 @@ function adminPanel(){
   }
   async function publish(){
     const p=plan(); if(!p) return; const msg=$("pubMsg");
-    if(!admin.token){ saveFile(DATA_FILE,p.bytes); msg.innerHTML=`<div class="msg warn">Chưa kết nối GitHub nên trang đã tải file <b>${DATA_FILE}</b> về máy. Tải file đó lên <a href="${uploadLink}" target="_blank" rel="noopener">kho GitHub</a> (Commit changes). Hoặc lưu mã ở mục Kết nối GitHub để lần sau đăng tự động.</div>`; return; }
+    if(!admin.token){ saveFile(JSON_FILE,jsonBytes(p.result,0,p.nrows)); msg.innerHTML=`<div class="msg warn">Chưa kết nối GitHub nên trang đã tải file <b>${JSON_FILE}</b> về máy. Tải file đó lên <a href="${uploadLink}" target="_blank" rel="noopener">kho GitHub</a> (Commit changes). Hoặc lưu mã ở mục Kết nối GitHub để lần sau đăng tự động.</div>`; return; }
     $("pub").disabled=true; $("prog").hidden=false; msg.innerHTML="";
     const text=p.mode==="add"?`Thêm ${p.fresh.length} từ (${imp.name})`:`Thay dữ liệu bằng ${imp.name}`;
     try{
-      const commit=await ghPut(admin.token,DATA_FILE,p.bytes,text);
-      await ghPut(admin.token,JSON_FILE,jsonBytes(p.result,p.bytes.length,p.nrows),"Bản gọn: "+text);
+      const commit=await ghPut(admin.token,JSON_FILE,jsonBytes(p.result,0,p.nrows),text);
       NAMES=p.nrows||NAMES; surIdx=null;
       if(imp.han){ await ghPut(admin.token,HAN_FILE,hanJsonBytes(imp.han),"Bảng Hán tự: "+text); buildHan(imp.han); }
       build(p.result); vnIndex=null; imp=null;
@@ -1343,14 +1342,10 @@ async function loadData(){
   try{
     const r=await fetch(JSON_FILE+"?v="+Date.now(),{cache:"no-store"});
     if(r.ok){ const j=await r.json(); let fresh=true;
-      try{ const h=await fetch(DATA_FILE+"?v="+Date.now(),{method:"HEAD",cache:"no-store"}); const len=+h.headers.get("content-length"); if(h.ok&&len&&j.xlsxBytes&&len!==j.xlsxBytes) fresh=false;
-        const lm=h.headers.get("last-modified"); if(lm) dataInfo="cập nhật "+new Date(lm).toLocaleDateString("vi-VN"); }catch{}
+      { const lm=r.headers.get("last-modified"); if(lm) dataInfo="cập nhật "+new Date(lm).toLocaleDateString("vi-VN"); }
       if(fresh){ if(j.names) NAMES=j.names.rows.map(a=>{ const e={}; j.names.fields.forEach((k,i)=>e[k]=clean(a[i])); return e; }); return j.rows.map(a=>{ const e={}; j.fields.forEach((k,i)=>e[k]=clean(a[i])); return e; }); } }
   }catch{}
-  await loadXLSX();
-  const r=await fetch(DATA_FILE+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error("không tìm thấy file "+DATA_FILE);
-  const wb=XLSX.read(await r.arrayBuffer(),{type:"array"}); NAMES=parseNames(wb)||[];
-  return parseWorkbook(wb);
+  throw new Error("không tìm thấy file dữ liệu");
 }
 (async()=>{
   drawNav(location.hash.startsWith("#quan-tri")?"#quan-tri":"#");
