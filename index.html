@@ -70,39 +70,6 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .namecard small{color:var(--muted);font-size:.85rem}
 .namecard svg{color:var(--muted)}
 .newcard .c{background:var(--primary)}
-.dcard .c{background:#2f7a68}
-.dbox{height:auto;min-height:56px;align-items:flex-start;padding-top:14px;padding-bottom:10px;margin:14px 0 6px}
-.dbox textarea{flex:1;min-width:0;border:0;background:transparent;outline:none;font:inherit;font-size:1.05rem;resize:none;line-height:1.45}
-.dex.dmore{display:none}
-.dmorebtn{align-self:center}
-.dbox .ico,.dbox .clear{margin-top:2px}
-.dsec{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-.dsec>.lbl{display:flex;align-items:center;gap:8px}
-.dtag{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--surface);color:var(--muted);text-transform:none;letter-spacing:0}
-.dex{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);color:inherit;text-decoration:none}
-.dex:hover{border-color:var(--primary)}
-.dvi{font-size:.95rem;color:var(--muted)}
-.dvi b{color:var(--ink)}
-.dtc{font-size:1.45rem;line-height:1.35}
-.dps{font-weight:600}
-.dbo{color:var(--muted);font-size:.92rem}
-.dmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:4px}
-.dpc{padding:1px 8px;border-radius:99px;background:var(--surface);font-weight:600}
-.dpc.hi{background:#e2f1ea;color:#1f6b50}.dpc.md{background:var(--primary-soft);color:var(--primary-deep)}
-.dsum{padding:16px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--hero-a,#eef3fb),var(--hero-b,#f6f3ea));display:flex;flex-direction:column;gap:4px}
-.dq{color:#b0482f;font-weight:500}
-.dchunks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.dck{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);min-width:0}
-.dck .dv{font-size:.8rem;color:var(--muted);font-weight:600}
-.dck .dh{font-size:1.35rem;color:inherit;text-decoration:none}
-.dck .dh:hover{color:var(--primary)}
-.dck .dm{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dck.miss{background:var(--surface);border-style:dashed}
-.dnone{color:var(--faint);font-size:.9rem}
-.dalt{margin-top:4px;align-self:flex-start;border:0;border-radius:99px;background:var(--primary-soft);color:var(--primary-deep);font-size:.76rem;font-weight:600;padding:3px 10px}
-.dnote{font-size:.85rem;color:var(--muted);line-height:1.5}
-.dlink{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-weight:600;color:var(--primary-deep);text-decoration:none}
-.dlink svg{width:16px;height:16px}
 .newcard .nprev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;font-family:var(--f-han)}
 .nres{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 18px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));border:1px solid var(--line)}
 .nres .lb{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -531,7 +498,7 @@ const TOPIC_GROUPS=[
   ["Thục ngữ",["Thục ngữ: miêu tả","Thục ngữ: ví von, so sánh","Thục ngữ: khuyên răn, kinh nghiệm","Thục ngữ: chê bai, châm biếm"]]];
 const topicGroupOf=t=>(TOPIC_GROUPS.find(([,a])=>a.includes(t))||[/^Thục ngữ/.test(t)?"Thục ngữ":"Khác"])[0];
 function build(list){
-  entries=list; words=[]; byKey=new Map(); posMap=new Map(); topicMap=new Map(); surIdx=null; _refIdx=null; _synIdx=null; _dIdx=null;
+  entries=list; words=[]; byKey=new Map(); posMap=new Map(); topicMap=new Map(); surIdx=null; _refIdx=null; _synIdx=null;
   list.forEach((e,i)=>{
     const key=(e.han||"")+"|"+(e.py||"").replace(/\s+/g," ").trim();
     let w=byKey.get(key);
@@ -683,19 +650,16 @@ function viewTra(params){
         ${NAMES.length?`<a class="namecard" href="#ten"><span class="c">名</span><span><b>Tên bạn đọc tiếng Tiều thế nào?</b><small>Gõ họ tên tiếng Việt, xem chữ Hán và cách đọc</small></span>${ico("right")}</a>`:""}
         ${(()=>{ const g=newGroups(); if(!g.length) return ""; const [d,ws]=g[0];
           return `<a class="namecard newcard" href="#tu-moi"><span class="c">新</span><span><b>Từ mới cập nhật</b><small>${dateVN(d)} · thêm ${ws.length.toLocaleString("vi-VN")} từ</small><small class="han nprev">${ws.slice(0,4).map(w=>esc(w.han)).join(" · ")}…</small></span>${ico("right")}</a>`; })()}
-        <a class="namecard dcard" href="#dich"><span class="c">译</span><span><b>Dịch câu</b><small>Gõ câu tiếng Việt, tìm câu tiếng Tiều tương ứng</small></span>${ico("right")}</a>
         ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
 </div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
       if($("rcx")) $("rcx").onclick=()=>{ try{ localStorage.removeItem(RECENT_KEY); }catch{} run(); };
       return; }
     const res=search(s), exr=searchEx(s,new Set(res)); logQ("tu",s,res.length);
-    const dl=!isHan(s)&&toks(s).length>=3?`<a class="dlink" href="#dich?q=${encodeURIComponent(s)}">${ico("right")}Dịch cả câu “${esc(s)}”</a>`:"";
     if(!res.length){ const sg=suggest(s);
       box.innerHTML=`<div class="empty sugg"><div class="han">無</div><b>Không có chữ “${esc(s)}”</b>
         ${sg.length?`<span>Có phải bạn muốn tra:</span><div class="chips" style="justify-content:center">${sg.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:`<span>Kiểm tra lại dấu, hoặc tra bằng chữ Hán, phiên âm.</span>`}</div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
-      if(dl) box.insertAdjacentHTML("afterbegin",dl);
       exSection(box,exr.filter(x=>x.k==="vi"),"Có trong câu ví dụ (nghĩa Việt)"); exSection(box,exr.filter(x=>x.k==="am"),"Có trong câu ví dụ (âm Tiều)"); return; }
     if(isHan(s)){ box.innerHTML=`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div><div></div>`;
       pager(box.lastElementChild,res,w=>rowHtml(w)); exSection(box,exr); return; }
@@ -707,7 +671,6 @@ function viewTra(params){
     const both=G.vi.length&&G.am.length;
     box.innerHTML=`${both?`<div class="chips filt" role="tablist" style="margin-bottom:14px">${[["all","Tất cả",res.length],["vi","Nghĩa Việt",G.vi.length],["am","Âm Tiều",G.am.length]].map(([k,l,n])=>`<button type="button" role="tab" data-f="${k}" class="${k===f?"on":""}" aria-selected="${k===f}">${l}<span class="n">${n.toLocaleString("vi-VN")}</span></button>`).join("")}</div>`:`<div class="count" style="margin-bottom:10px">${res.length.toLocaleString("vi-VN")} kết quả</div>`}
       ${order.filter(k=>G[k].length&&(f==="all"||f===k)).map(k=>`<section class="sec grp" style="margin-bottom:22px">${both||G[k]!==res?`<h2 class="h2" style="margin-bottom:10px">${NAME[k]} <span class="muted" style="font-weight:500;font-size:.9rem">· ${G[k].length.toLocaleString("vi-VN")} từ</span></h2>`:`<h2 class="h2" style="margin-bottom:10px">${NAME[k]}</h2>`}<div data-g="${k}"></div></section>`).join("")}`;
-    if(dl) box.insertAdjacentHTML("afterbegin",dl);
     box.querySelectorAll("[data-g]").forEach(el=>pager(el,G[el.dataset.g],w=>rowHtml(w)));
     box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ setFilter(b.dataset.f); run(); });
     if(f!=="am") exSection(box,exr.filter(x=>x.k==="vi"),"Có trong câu ví dụ (nghĩa Việt)");
@@ -1399,7 +1362,7 @@ const STAT_URL="https://script.google.com/macros/s/AKfycbydpOqFjB1ZF964SnJu-6F5L
 let _lqT=null;
 // Mã ẩn danh của trình duyệt (chuỗi ngẫu nhiên, không chứa thông tin cá nhân): để đếm số người dùng, người quay lại
 function uid(){ try{ let u=localStorage.getItem("tdt_uid"); if(!u){ const a=new Uint8Array(8); crypto.getRandomValues(a); u="u-"+[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); localStorage.setItem("tdt_uid",u); } return u; }catch{ return ""; } }
-function logQ(kind,q,n){ if(!STAT_URL||admin) return; q=String(q||"").trim(); if(!q||q.length>(kind==="dich"?120:60)) return;
+function logQ(kind,q,n){ if(!STAT_URL||admin) return; q=String(q||"").trim(); if(!q||q.length>60) return;
   clearTimeout(_lqT); _lqT=setTimeout(()=>{ const k="tdt_lq|"+kind+"|"+q.toLowerCase(); try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch{}
     fetch(STAT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:kind,q,n,u:uid()})}).catch(()=>{}); },2500); }
 async function statCard(box){
@@ -1408,13 +1371,12 @@ async function statCard(box){
   const draw=async()=>{ box.innerHTML=`<div class="card-h">${ico("search")}<h2 class="h2">Thống kê tra cứu</h2></div><div class="chips" id="sdays">${[[7,"7 ngày"],[30,"30 ngày"],[0,"Tất cả"]].map(([d,l])=>`<button type="button" data-d="${d}" class="${d===days?"on":""}">${l}</button>`).join("")}</div><div class="muted">Đang tải…</div>`;
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ days=+b.dataset.d; sessionStorage.setItem("tdt_sd",days); draw(); });
     try{ const j=await (await fetch(STAT_URL+"?days="+days,{cache:"no-store"})).json();
-      const list=(a,kind)=>a.length?`<ol class="stl">${a.map(([q,n])=>`<li><a href="${kind==="han"?"#han-tu?q=":kind==="ten"?"#ten?q=":kind==="dich"?"#dich?q=":"#?q="}${encodeURIComponent(q)}">${isHan(q)?`<span class="han">${esc(q)}</span>`:esc(q)}</a><b>${n}</b></li>`).join("")}</ol>`:`<div class="muted">Chưa có</div>`;
+      const list=(a,kind)=>a.length?`<ol class="stl">${a.map(([q,n])=>`<li><a href="${kind==="han"?"#han-tu?q=":kind==="ten"?"#ten?q=":"#?q="}${encodeURIComponent(q)}">${isHan(q)?`<span class="han">${esc(q)}</span>`:esc(q)}</a><b>${n}</b></li>`).join("")}</ol>`:`<div class="muted">Chưa có</div>`;
       box.lastElementChild.outerHTML=`<div class="stnum"><div><b>${(j.total||0).toLocaleString("vi-VN")}</b><span>lượt tra</span></div><div><b>${(j.users||0).toLocaleString("vi-VN")}</b><span>người dùng</span></div><div><b>${(j.back||0).toLocaleString("vi-VN")}</b><span>người quay lại</span></div>${j.since?`<div class="muted" style="align-self:center;font-size:.85rem">từ ${esc(j.since)}</div>`:""}</div>
         <div class="stgrid"><div><div class="lbl">Tra nhiều nhất</div>${list(j.tu||[],"tu")}</div>
         <div><div class="lbl">Tra mà không có kết quả</div><div class="muted" style="font-size:.85rem;margin-bottom:6px">Gợi ý từ nên bổ sung</div>${list(j.miss||[],"tu")}</div>
         <div><div class="lbl">Hán tự</div>${list(j.han||[],"han")}</div>
-        <div><div class="lbl">Tên tiếng Tiều</div>${list(j.ten||[],"ten")}</div>
-        <div><div class="lbl">Dịch câu</div>${j.dich?`<div class="muted" style="font-size:.85rem;margin-bottom:6px">Câu nào chưa có câu ví dụ giống thì nên bổ sung</div>${list(j.dich,"dich")}`:`<div class="muted" style="font-size:.85rem">Cần cập nhật mã Google Apps Script để ghi câu dịch.</div>`}</div></div>`;
+        <div><div class="lbl">Tên tiếng Tiều</div>${list(j.ten||[],"ten")}</div></div>`;
     }catch(e){ box.lastElementChild.outerHTML=`<div class="msg err">Không tải được thống kê. Kiểm tra lại địa chỉ Google Apps Script.</div>`; } };
   draw();
 }
@@ -1430,83 +1392,6 @@ function viewNew(){
   const G=new Map(g); V.querySelectorAll("[data-nd]").forEach(el=>pager(el,G.get(el.dataset.nd),w=>rowHtml(w),30));
   V.querySelectorAll("[data-d]").forEach(a=>a.onclick=e=>{ e.preventDefault(); document.getElementById("nd-"+a.dataset.d)?.scrollIntoView({behavior:"smooth",block:"start"}); });
   $("bk").onclick=goBack;
-}
-
-// ---------- dịch câu: (1) câu ví dụ gần giống, (2) ghép từng từ ----------
-let _dIdx=null;
-const noParen=s=>String(s||"").replace(/\([^)]*\)|（[^）]*）|\[[^\]]*\]/g," ");
-function dichIndex(){ if(_dIdx) return _dIdx;
-  const ex=[], seen=new Set(), df=new Map(), ph=new Map();
-  for(const w of words){
-    const v1=toks(noParen(String(w.mean||"").split(/[;,]/)[0]));
-    for(const e of w.exi){ if(!e.tc||!e.vi) continue; const vi=e.vi.replace(/~/g,v1.join(" ")||"~"), tk=dtoks(vi); if(tk.length<2) continue;
-      const k=e.tc+"|"+vi; if(seen.has(k)) continue; seen.add(k);
-      ex.push({w,tc:e.tc,ps:e.ps,bo:e.bo,vi,tk}); for(const x of new Set(tk)) df.set(x,(df.get(x)||0)+1); }
-    // cụm nghĩa Việt → từ (nghĩa 1 xếp trước nghĩa 2, nghĩa đầu tiên xếp trước)
-    let pos=0; w.senses.forEach((s,si)=>[[s.vi1,0],[s.vi2,1]].forEach(([v,lv])=>noParen(v).split(/[,;]/).forEach((x,xi)=>{
-      const tk=toks(x); if(!tk.length||tk.length>8) return; const k=tk.join(" ");
-      const r=lv*10+(si+xi?1:0)*3+Math.min(pos++,6)*.2; if(!ph.has(k)) ph.set(k,new Map()); const m=ph.get(k); if(!m.has(w)||m.get(w)>r) m.set(w,r); })));
-  }
-  // Độ phổ biến: số lần chữ Hán của từ xuất hiện trong các câu ví dụ (đếm chuỗi 1–4 chữ)
-  const cf=new Map(); for(const e of ex){ const a=[...e.tc.replace(/[^\p{Script=Han}]+/gu,"|")]; for(let i=0;i<a.length;i++) for(let L=1;L<=4&&i+L<=a.length;L++){ const s=a.slice(i,i+L).join(""); if(s.includes("|")) break; cf.set(s,(cf.get(s)||0)+1); } }
-  const freq=w=>cf.get(w.han||"")||0;
-  const N=ex.length||1, idf=x=>Math.log(1+N/(df.get(x)||1));
-  for(const e of ex){ e.uw=0; e.bg=new Map(); e.tk.forEach((x,i)=>{ e.uw+=idf(x); if(i) e.bg.set(e.tk[i-1]+" "+x,(idf(e.tk[i-1])+idf(x))/2); }); e.bw=[...e.bg.values()].reduce((a,b)=>a+b,0); }
-  const P=new Map(); for(const [k,m] of ph) P.set(k,[...m].map(([w,r])=>[w,r-1.6*Math.log(1+freq(w))]).sort((a,b)=>a[1]-b[1]||[...(a[0].han||"")].length-[...(b[0].han||"")].length||b[0].exi.length-a[0].exi.length||a[0].order-b[0].order).map(x=>x[0]));
-  return _dIdx={ex,idf,P};
-}
-// (1) Câu ví dụ gần giống: so từng chữ (đúng dấu) và từng cặp chữ liền nhau, chữ hiếm có trọng số cao hơn
-const DSYN={tui:"tôi",hông:"không",hổng:"không",hok:"không",ko:"không",k:"không",dzậy:"vậy",zậy:"vậy",nhứt:"nhất",mầy:"mày"};
-const dtoks=s=>toks(s).map(x=>DSYN[x]||x);
-function dichEx(qt){ const {ex,idf}=dichIndex(); if(qt.length<1) return [];
-  const qs=new Set(qt), qb=new Map(); qt.forEach((x,i)=>{ if(i) qb.set(qt[i-1]+" "+x,(idf(qt[i-1])+idf(x))/2); });
-  const quw=[...qs].reduce((a,x)=>a+idf(x),0), qbw=[...qb.values()].reduce((a,b)=>a+b,0), out=[];
-  for(const e of ex){ let u=0; const es=new Set(e.tk); for(const x of qs) if(es.has(x)) u+=idf(x); if(!u) continue;
-    let b=0; for(const [k,v] of qb) if(e.bg.has(k)) b+=v;
-    const es_uw=[...es].reduce((a,x)=>a+idf(x),0);
-    const sc=(2*(u+1.5*b))/(quw+1.5*qbw+es_uw+1.5*e.bw);
-    if(sc>=.3) out.push([sc,e]); }
-  return out.sort((a,b)=>b[0]-a[0]).slice(0,6);
-}
-// (2) Ghép từng từ: chia câu thành ít cụm nhất có trong từ điển
-function dichWords(qt){ const {P}=dichIndex(), n=qt.length, best=Array(n+1).fill(Infinity), from=Array(n+1); best[0]=0;
-  for(let i=0;i<n;i++){ if(best[i]===Infinity) continue;
-    for(let L=Math.min(8,n-i);L>=1;L--){ const k=qt.slice(i,i+L).join(" "), ws=P.get(k); const c=best[i]+(ws?1:1.6);
-      if((ws||L===1)&&c<best[i+L]){ best[i+L]=c; from[i+L]=[i,ws||null,k]; } } }
-  const out=[]; for(let j=n;j>0;){ const [i,ws,k]=from[j]; out.unshift({vi:k,ws}); j=i; } return out;
-}
-function viewDich(params){
-  document.title="Dịch câu · Từ điển Tiếng Tiều";
-  V.innerHTML=`<div><h1 class="h1">Dịch câu</h1><div class="muted">Gõ câu tiếng Việt để tìm câu tiếng Tiều có sẵn trong từ điển và ghép nghĩa từng từ.</div></div>
-    <label class="sbox dbox">${ico("search")}<textarea id="dq" rows="2" enterkeyhint="search" placeholder="Ví dụ: dính mưa là rỉ sét" aria-label="Câu tiếng Việt" autocomplete="off">${esc(params.get("q")||"")}</textarea>
-      <button type="button" class="clear" id="dqx" aria-label="Xoá">${ico("x")}</button></label>
-    <div id="dres"></div>`;
-  const q=$("dq"); let pick={}, tm=null;
-  function run(){ const s=q.value.trim(), box=$("dres"); $("dqx").hidden=!s;
-    if(!s){ box.innerHTML=`<div class="dnote">Mẹo: gõ đúng dấu tiếng Việt. Câu càng giống câu ví dụ trong từ điển thì kết quả càng chính xác.</div>`; return; }
-    const qt=dtoks(s), exs=dichEx(qt), ch=dichWords(qt);
-    logQ("dich",s,exs.length);
-    const qs=new Set(qt), isQ=x=>{ const k=norm(x).replace(/[^\p{L}\p{N}]/gu,""); return qs.has(DSYN[k]||k); }, mark=v=>v.split(/(\s+)/).map(x=>isQ(x)?`<b>${esc(x)}</b>`:esc(x)).join("");
-    const exHtml=exs.length?`<section class="dsec"><div class="lbl">Câu có sẵn trong từ điển</div>${exs.map(([sc,e],i)=>`<a class="dex${i>=3?" dmore":""}" href="${wordHref(e.w)}">
-        <div class="dvi">${mark(e.vi)}</div><div class="dtc han">${esc(e.tc)}</div><div class="dps">${pyHtml(e.ps)}</div>${e.bo?`<div class="dbo">${esc(e.bo)}</div>`:""}
-        <div class="dmeta"><span class="dpc ${sc>=.75?"hi":sc>=.5?"md":""}">giống ${Math.round(Math.min(sc,1)*100)}%</span><span>Từ: <span class="han">${esc(e.w.han)}</span> ${pyHtml(e.w.py)} ›</span></div></a>`).join("")}${exs.length>3?`<button type="button" class="btn dmorebtn">Xem thêm ${exs.length-3} câu</button>`:""}</section>`
-      :`<section class="dsec"><div class="lbl">Câu có sẵn trong từ điển</div><div class="dnote">Chưa có câu ví dụ nào giống câu này.</div></section>`;
-    const cur=ch.map((c,i)=>c.ws?c.ws[(pick[i]||0)%c.ws.length]:null);
-    const line=k=>cur.map((w,i)=>w?(k==="han"?esc(w.han):k==="py"?pyHtml(w.py):esc(w.boi||"")):`<span class="dq">${k==="han"?"？":esc(ch[i].vi)}</span>`).join(k==="han"?"":" ");
-    box.innerHTML=exHtml+`<section class="dsec"><div class="lbl">Ghép từng từ <span class="dtag">tham khảo</span></div>
-      <div class="dsum"><div class="dtc han">${line("han")}</div><div class="dps">${line("py")}</div><div class="dbo">${line("boi")}</div></div>
-      <div class="dchunks">${ch.map((c,i)=>{ const w=cur[i]; if(!w) return `<div class="dck miss"><div class="dv">${esc(c.vi)}</div><div class="dnone">chưa có</div></div>`;
-        const n=c.ws.length, k=(pick[i]||0)%n;
-        return `<div class="dck"><div class="dv">${esc(c.vi)}</div><a class="dh han" href="${wordHref(w)}">${esc(w.han)}</a><div class="dps">${pyHtml(w.py)}</div>${w.boi?`<div class="dbo">${esc(w.boi)}</div>`:""}
-          <div class="dm">${esc(String(w.mean||"").slice(0,60))}</div>${n>1?`<button type="button" class="dalt" data-i="${i}">Cách khác · ${k+1}/${n}</button>`:""}</div>`; }).join("")}</div>
-      <div class="dnote">Ghép từng từ chỉ để tham khảo: tiếng Tiều có cách nói, thứ tự từ và hư từ riêng, nên câu ghép có thể chưa tự nhiên. Ưu tiên câu có sẵn ở trên. Bồi đọc theo thanh gốc, chưa biến điệu.</div></section>`;
-    const mb=box.querySelector(".dmorebtn"); if(mb) mb.onclick=()=>{ box.querySelectorAll(".dmore").forEach(x=>x.classList.remove("dmore")); mb.remove(); };
-    box.querySelectorAll(".dalt").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; pick[i]=(pick[i]||0)+1; const y=scrollY; run(); scrollTo(0,y); });
-  }
-  q.oninput=()=>{ pick={}; clearTimeout(tm); tm=setTimeout(()=>{ run(); setHashQuiet("#dich"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"")); },350); };
-  q.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); clearTimeout(tm); run(); q.blur(); } };
-  $("dqx").onclick=()=>{ q.value=""; pick={}; run(); setHashQuiet("#dich"); q.focus(); };
-  run(); if(!q.value) setTimeout(()=>q.focus(),50);
 }
 
 // ---------- giới thiệu, bản quyền ----------
@@ -1557,7 +1442,6 @@ function render(resetScroll=true){
   else if(path==="ten"){ active="#han-tu"; viewTen(params); }
   else if(path.startsWith("chu/")){ active="#han-tu"; viewChu(decodeURIComponent(path.slice(4))); }
   else if(path==="tu-moi"){ viewNew(); }
-  else if(path==="dich"){ viewDich(params); }
   else if(path==="gioi-thieu"){ active=""; viewAbout(); }
   else if(path==="quan-tri"){ active="#quan-tri"; viewAdmin(); }
   else viewTra(params);
