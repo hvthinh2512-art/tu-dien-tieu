@@ -169,6 +169,10 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .stl li a{color:var(--ink);text-decoration:none}
 .stl li a:hover{color:var(--primary-deep);text-decoration:underline}
 .stl li b{float:right;color:var(--muted);font-weight:600}
+.newsec{display:flex;flex-direction:column;gap:8px}
+.morelink{font-size:.88rem;color:var(--primary-deep);text-decoration:none;font-weight:600;white-space:nowrap;text-transform:none;letter-spacing:0}
+.morelink:hover{text-decoration:underline}
+.sec[id^="nd-"]{scroll-margin-top:84px}
 .sitefoot{margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:.86rem;color:var(--muted)}
 .sitefoot a{color:var(--primary-deep);text-decoration:none}
 .sitefoot a:hover{text-decoration:underline}
@@ -405,7 +409,21 @@ details.help code{background:#fff;border-radius:6px;padding:1px 6px}
 <script>
 (() => {
 // Dữ liệu: file Excel gốc chỉ nằm trên máy quản trị viên, không đăng lên web. Web chỉ dùng tu-dien.json (tạo lại mỗi lần đăng).
-const DATA_FILE="tu-dien.xlsx", JSON_FILE="tu-dien.json", ADMIN_FILE="admin.json", HAN_FILE="han-tu.json";
+const DATA_FILE="tu-dien.xlsx", JSON_FILE="tu-dien.json", ADMIN_FILE="admin.json", HAN_FILE="han-tu.json", NEW_FILE="tu-moi.json";
+// Từ mới: {"chữ Hán|phiên âm": "YYYY-MM-DD"} — ngày từ được thêm vào từ điển (tự ghi mỗi lần đăng dữ liệu)
+let NEWMAP={};
+const wkey=w=>vnKey(w.han)+"|"+vnKey(w.py);
+const todayVN=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Ho_Chi_Minh"});
+const dateVN=d=>d.split("-").reverse().join("/");
+function newGroups(){ const by=new Map(); for(const w of words){ const d=NEWMAP[wkey(w)]; if(d){ if(!by.has(d)) by.set(d,[]); by.get(d).push(w); } }
+  return [...by].sort((a,b)=>b[0].localeCompare(a[0])); }
+// Khi đăng dữ liệu: từ nào chưa có (khác cả chữ Hán + phiên âm lẫn chữ Hán + nghĩa đầu) thì ghi ngày hôm nay
+function nextNewMap(rows){ const fold1=s=>vnKey(String(s||"").split(/[;,]/)[0]);
+  const hp=new Set(entries.map(e=>vnKey(e.han)+"|"+vnKey(e.py))), hv=new Set(entries.map(e=>vnKey(e.han)+"|"+fold1(e.vi1)));
+  const keep=new Set(rows.map(e=>vnKey(e.han)+"|"+vnKey(e.py))), m={}, d=todayVN();
+  for(const k in NEWMAP) if(keep.has(k)) m[k]=NEWMAP[k];
+  for(const e of rows){ const k=vnKey(e.han)+"|"+vnKey(e.py); if(!m[k]&&!hp.has(k)&&!hv.has(vnKey(e.han)+"|"+fold1(e.vi1))) m[k]=d; }
+  return m; }
 // Sheet "Tra Hán tự"
 const HFIELDS=[["jian","Giản thể"],["fan","Phồn thể"],["hv","Âm Hán Việt"],["vi","Nghĩa tiếng Việt"],["viTc","Nghĩa tiếng Tiều"],["cz","Triều Châu"],["st","Sán Đầu"],
   ["jy","Yết Dương"],["cy","Triều Dương"],["ch","Trừng Hải"],["loai","Loại âm"],["muc","Mức dùng"],["muon","Mượn âm của chữ"],["pw","Phối từ"],["pwPy","Phiên âm phối từ"],
@@ -629,8 +647,8 @@ function viewTra(params){
         ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh${hanPer(tw.han)?" q"+hanPer(tw.han):""}">${hanRows(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)}</div>${tw.boi?`<div class="bo">${esc(tw.boi)}</div>`:""}<div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
         ${NAMES.length?`<a class="namecard" href="#ten"><span class="c">名</span><span><b>Tên bạn đọc tiếng Tiều thế nào?</b><small>Gõ họ tên tiếng Việt, xem chữ Hán và cách đọc</small></span>${ico("right")}</a>`:""}
         ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
-        <div class="hint"><span>Ví dụ: <b>肉</b>, <b>Bhah4</b>, <b>Báh</b>, <b>thịt</b></span>
-        <span>Tìm đúng chữ, đúng dấu: gõ <b>chán</b> chỉ ra “chán”, không ra “chặn”.</span></div></div>`;
+        ${(()=>{ const g=newGroups(); if(!g.length) return ""; const [d,ws]=g[0];
+          return `<section class="newsec"><div class="lbl" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span>Từ mới cập nhật · ${dateVN(d)} · ${ws.length.toLocaleString("vi-VN")} từ</span><a href="#tu-moi" class="morelink">Xem tất cả ›</a></div><div class="rows">${ws.slice(0,6).map(w=>rowHtml(w)).join("")}</div></section>`; })()}</div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
       if($("rcx")) $("rcx").onclick=()=>{ try{ localStorage.removeItem(RECENT_KEY); }catch{} run(); };
       return; }
@@ -1291,7 +1309,9 @@ function adminPanel(){
     $("pub").disabled=true; $("prog").hidden=false; msg.innerHTML="";
     const text=p.mode==="add"?`Thêm ${p.fresh.length} từ (${imp.name})`:`Thay dữ liệu bằng ${imp.name}`;
     try{
+      const nm=nextNewMap(p.result);
       const commit=await ghPut(admin.token,JSON_FILE,jsonBytes(p.result,0,p.nrows),text);
+      await ghPut(admin.token,NEW_FILE,te.encode(JSON.stringify({v:1,map:nm})),"Từ mới: "+text); NEWMAP=nm;
       NAMES=p.nrows||NAMES; surIdx=null;
       if(imp.han){ await ghPut(admin.token,HAN_FILE,hanJsonBytes(imp.han),"Bảng Hán tự: "+text); buildHan(imp.han); }
       build(p.result); vnIndex=null; imp=null;
@@ -1358,6 +1378,19 @@ async function statCard(box){
   draw();
 }
 
+function viewNew(){
+  document.title="Từ mới cập nhật · Từ điển Tiếng Tiều";
+  const g=newGroups();
+  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button></div>
+    <div><h1 class="h1">Từ mới cập nhật</h1><div class="muted">Các từ được bổ sung vào từ điển, mới nhất ở trên.</div></div>
+    ${g.length?`<div class="chips" style="margin:14px 0 4px">${g.map(([d,ws])=>`<button type="button" data-d="${d}">${dateVN(d)}<span class="n">${ws.length}</span></button>`).join("")}</div>`
+      +g.map(([d,ws])=>`<section class="sec" id="nd-${d}" style="margin-top:18px"><h2 class="h2" style="margin-bottom:10px">${dateVN(d)} <span class="muted" style="font-weight:500;font-size:.9rem">· ${ws.length.toLocaleString("vi-VN")} từ</span></h2><div data-nd="${d}"></div></section>`).join("")
+      :`<div class="empty"><b>Chưa có từ mới</b><span>Từ mới sẽ hiện ở đây sau mỗi lần cập nhật dữ liệu.</span></div>`}`;
+  const G=new Map(g); V.querySelectorAll("[data-nd]").forEach(el=>pager(el,G.get(el.dataset.nd),w=>rowHtml(w),30));
+  V.querySelectorAll("[data-d]").forEach(a=>a.onclick=e=>{ e.preventDefault(); document.getElementById("nd-"+a.dataset.d)?.scrollIntoView({behavior:"smooth",block:"start"}); });
+  $("bk").onclick=goBack;
+}
+
 // ---------- giới thiệu, bản quyền ----------
 const OWNER={name:"Huỳnh Vĩnh Thịnh",han:"黄永盛",intro:"Dự án hướng dẫn học và nói tiếng Triều Châu dành cho cộng đồng người Triều Châu ở Việt Nam."};
 const ownerMail=()=>["hvthinh2512","gmail.com"].join("@"); // ghép lúc chạy để bot quét email khó lấy
@@ -1405,6 +1438,7 @@ function render(resetScroll=true){
   else if(path==="han-tu"){ active="#han-tu"; viewHanTu(params); }
   else if(path==="ten"){ active="#han-tu"; viewTen(params); }
   else if(path.startsWith("chu/")){ active="#han-tu"; viewChu(decodeURIComponent(path.slice(4))); }
+  else if(path==="tu-moi"){ viewNew(); }
   else if(path==="gioi-thieu"){ active=""; viewAbout(); }
   else if(path==="quan-tri"){ active="#quan-tri"; viewAdmin(); }
   else viewTra(params);
@@ -1428,7 +1462,8 @@ async function loadData(){
 }
 (async()=>{
   drawNav(location.hash.startsWith("#quan-tri")?"#quan-tri":"#");
-  try{ build(await loadData()); await restoreSession(); render(); }
+  try{ const nm=fetch(NEW_FILE+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ NEWMAP=(j&&j.map)||{}; }).catch(()=>{});
+    build(await loadData()); await Promise.race([nm,new Promise(r=>setTimeout(r,1500))]); await restoreSession(); render(); }
   catch(err){ V.innerHTML=`<div class="msg err">Không tải được dữ liệu: ${esc(err.message)}. Kiểm tra mạng rồi tải lại trang.</div>`; $("count").textContent=""; }
 })();
 })();
