@@ -69,6 +69,8 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .namecard>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
 .namecard small{color:var(--muted);font-size:.85rem}
 .namecard svg{color:var(--muted)}
+.newcard .c{background:var(--primary)}
+.newcard .nprev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;font-family:var(--f-han)}
 .nres{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 18px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));border:1px solid var(--line)}
 .nres .lb{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .nres .c{font-family:var(--f-han);font-weight:700;font-size:clamp(56px,16vw,96px);line-height:1.1;letter-spacing:.05em}
@@ -646,9 +648,10 @@ function viewTra(params){
       box.innerHTML=installHtml()+`<div class="view" style="gap:18px">
         ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh${hanPer(tw.han)?" q"+hanPer(tw.han):""}">${hanRows(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)}</div>${tw.boi?`<div class="bo">${esc(tw.boi)}</div>`:""}<div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
         ${NAMES.length?`<a class="namecard" href="#ten"><span class="c">名</span><span><b>Tên bạn đọc tiếng Tiều thế nào?</b><small>Gõ họ tên tiếng Việt, xem chữ Hán và cách đọc</small></span>${ico("right")}</a>`:""}
-        ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
         ${(()=>{ const g=newGroups(); if(!g.length) return ""; const [d,ws]=g[0];
-          return `<section class="newsec"><div class="lbl" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span>Từ mới cập nhật · ${dateVN(d)} · ${ws.length.toLocaleString("vi-VN")} từ</span><a href="#tu-moi" class="morelink">Xem tất cả ›</a></div><div class="rows">${ws.slice(0,6).map(w=>rowHtml(w)).join("")}</div></section>`; })()}</div>`;
+          return `<a class="namecard newcard" href="#tu-moi"><span class="c">新</span><span><b>Từ mới cập nhật</b><small>${dateVN(d)} · thêm ${ws.length.toLocaleString("vi-VN")} từ</small><small class="han nprev">${ws.slice(0,4).map(w=>esc(w.han)).join(" · ")}…</small></span>${ico("right")}</a>`; })()}
+        ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
+</div>`;
       box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ q.value=b.dataset.q; run(); setHashQuiet("#?q="+encodeURIComponent(q.value)); });
       if($("rcx")) $("rcx").onclick=()=>{ try{ localStorage.removeItem(RECENT_KEY); }catch{} run(); };
       return; }
