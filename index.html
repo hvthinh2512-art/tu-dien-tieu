@@ -457,7 +457,7 @@ const TOPIC_GROUPS=[
   ["Thục ngữ",["Thục ngữ: miêu tả","Thục ngữ: ví von, so sánh","Thục ngữ: khuyên răn, kinh nghiệm","Thục ngữ: chê bai, châm biếm"]]];
 const topicGroupOf=t=>(TOPIC_GROUPS.find(([,a])=>a.includes(t))||[/^Thục ngữ/.test(t)?"Thục ngữ":"Khác"])[0];
 function build(list){
-  entries=list; words=[]; byKey=new Map(); posMap=new Map(); topicMap=new Map(); surIdx=null;
+  entries=list; words=[]; byKey=new Map(); posMap=new Map(); topicMap=new Map(); surIdx=null; _refIdx=null; _synIdx=null;
   list.forEach((e,i)=>{
     const key=(e.han||"")+"|"+(e.py||"").replace(/\s+/g," ").trim();
     let w=byKey.get(key);
@@ -701,6 +701,19 @@ function viewTuLoai(params){
 }
 
 // Chữ Hán trong phần nghĩa (vd "như 塞屎 sag4 sai2") thành link tra từ đó
+// Chữ Hán được nhắc tới trong ô "Xem thêm", hoặc sau chữ "xem"/"như" trong ghi chú, nghĩa
+function refHans(s){ const out=[...(String(s.see||"").match(/\p{Script=Han}+/gu)||[])];
+  for(const f of [s.note,s.vi1]) for(const m of String(f||"").matchAll(/(?:xem|như|giống)\s+(\p{Script=Han}+)/giu)) out.push(m[1]);
+  return out; }
+let _refIdx=null, _synIdx=null;
+function refIndex(){ if(_refIdx) return _refIdx; _refIdx=new Map();
+  for(const x of words) for(const s of x.senses) for(const h of refHans(s)) if(h!==x.han){ if(!_refIdx.has(h)) _refIdx.set(h,[]); const a=_refIdx.get(h); if(!a.includes(x)) a.push(x); }
+  return _refIdx; }
+// Từ cùng nghĩa: có chung một nghĩa giống hệt (vd "lỏng lẻo"), bỏ nghĩa quá chung
+const synSegs=w=>[...new Set(w.senses.flatMap(s=>String(s.vi1||"").replace(/\([^)]*\)/g," ").split(/[;,]/)).map(x=>vnKey(x).replace(/[.…!?]+$/,"")).filter(x=>x.split(" ").length>=2&&x.length>=5&&!/\p{Script=Han}/u.test(x)))];
+function synonyms(w){ if(!_synIdx){ _synIdx=new Map(); for(const x of words) for(const g of synSegs(x)){ if(!_synIdx.has(g)) _synIdx.set(g,[]); _synIdx.get(g).push(x); } }
+  const sc=new Map(); for(const g of synSegs(w)){ const a=_synIdx.get(g)||[]; if(a.length>25) continue; for(const x of a) if(x!==w&&x.han!==w.han) sc.set(x,(sc.get(x)||0)+1); }
+  return [...sc].sort((a,b)=>b[1]-a[1]||a[0].order-b[0].order).map(a=>a[0]); }
 function hanLink(s){ s=String(s||"");
   const re=/([\u3400-\u9fff\uf900-\ufaff]+)((?:\s+[a-zêôA-ZÊÔ()]+\d)*)/g; let out="", last=0, m;
   while((m=re.exec(s))){ out+=esc(s.slice(last,m.index)); last=re.lastIndex;
@@ -767,8 +780,11 @@ function viewWord(han,py){
   const sameAm=words.filter(x=>x!==w&&x.idx&&x.idx===w.idx);
   const withChar=w.han&&[...w.han].length<=2?words.filter(x=>x!==w&&x.han&&x.han!==w.han&&x.han.includes(w.han)):[];
   // "Xem thêm": lấy chữ Hán trong ô, tra thẳng trong từ điển để hiện âm Tiều + nghĩa (bỏ phần pinyin Phổ Thông)
-  const seeHan=[...new Set(w.senses.flatMap(s=>String(s.see||"").match(/\p{Script=Han}+/gu)||[]))].filter(h=>h!==w.han);
+  const seeHan=[...new Set(w.senses.flatMap(s=>refHans(s)))].filter(h=>h!==w.han);
   const seeW=seeHan.flatMap(h=>{ const f=words.filter(x=>x.han===h); return f.length?f:[{han:h,missing:true}]; });
+  for(const x of (refIndex().get(w.han)||[])) if(x!==w&&x.han!==w.han&&!seeW.includes(x)) seeW.push(x);
+  for(const x of words) if(x!==w&&x.han===w.han&&w.han&&!seeW.includes(x)) seeW.unshift(x);
+  const synW=synonyms(w).filter(x=>!seeW.includes(x));
   V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><button class="btn" id="cp" type="button">${ico("link")}Chép link</button></div>
     <div class="detail">
       <div class="hero"><div class="big${hanPer(w.han)?" r"+hanPer(w.han):[...(w.han||"")].length>=3?" long":""}">${hanRows(w.han)}</div>${w.han2?`<div class="alt2">Cũng viết: <span class="han" style="font-size:1.25rem;color:var(--ink)">${esc(w.han2)}</span></div>`:""}<div class="py">${pyHtml(w.py)}</div>
@@ -784,13 +800,14 @@ function viewWord(han,py){
             ${(()=>{ const zs=splitMean(s.zh); return zs.length?`<div class="zhs">${zs.map(z=>`<span>${esc(z)}</span>`).join("")}</div>`:""; })()}
             <div style="display:flex;gap:6px;flex-wrap:wrap">${s.pos?`<span class="tag">${esc(s.pos)}</span>`:""}${s.cls?`<span class="tag gray">Lượng từ <span class="han">${esc(s.cls)}</span></span>`:""}${splitTopic(s.topic).map(t=>`<a class="tag topic" href="#chu-de?cd=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div></div></div>
           ${examplesHtml(s,w)}
-          ${s.note?`<div class="note"><b>Ghi chú</b><span>${esc(s.note)}</span></div>`:""}</article>`).join("")}</div>
+          ${s.note?`<div class="note"><b>Ghi chú</b><span>${hanLink(s.note)}</span></div>`:""}</article>`).join("")}</div>
         ${seeW.length?`<section class="sec"><h2 class="h2">Xem thêm</h2><div class="side"><div class="mini">${seeW.map(x=>x.missing
           ?`<a href="#?q=${encodeURIComponent(x.han)}"><span class="h">${esc(x.han)}</span><span class="tx"><span>Chưa có trong từ điển · bấm để tra</span></span></a>`
           :`<a href="${wordHref(x)}"><span class="h">${esc(x.han)}</span><span class="tx"><b>${pyHtml(x.py)}${x.boi?` <span class="muted" style="font-weight:500">${esc(x.boi)}</span>`:""}</b><span>${esc(x.mean)}</span></span></a>`).join("")}</div></div></section>`:""}
       </div>
       <aside class="side">
         ${withChar.length?`<section class="sec"><h2 class="h2">Từ có chữ <span class="han">${esc(w.han)}</span> <span class="muted" style="font-weight:500;font-size:.9rem">· ${withChar.length}</span></h2>${miniList(withChar.slice(0,12))}${withChar.length>12?`<a class="btn" style="margin-top:10px" href="#?q=${encodeURIComponent(w.han)}">Xem tất cả</a>`:""}</section>`:""}
+        ${synW.length?`<section class="sec"><h2 class="h2">Từ cùng nghĩa <span class="muted" style="font-weight:500;font-size:.9rem">· ${synW.length}</span></h2>${miniList(synW.slice(0,10))}</section>`:""}
         ${sameAm.length?`<section class="sec"><h2 class="h2">Cùng âm ${pyHtml(w.idx)} <span class="muted" style="font-weight:500;font-size:.9rem">· ${sameAm.length}</span></h2>${miniList(sameAm.slice(0,12))}</section>`:""}
       </aside></div>`;
   bindExBar();
