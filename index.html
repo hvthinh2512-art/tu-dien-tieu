@@ -158,6 +158,8 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .homo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .homo a{font-family:var(--f-han);font-size:1.2rem;padding:2px 8px;border-radius:8px;background:var(--surface)}
 .homo a:hover{background:var(--primary-soft)}
+.hlink{color:var(--primary-deep);text-decoration:none;border-bottom:1px dashed currentColor}
+.hlink:hover{background:var(--primary-soft)}
 .pwl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem}
 .pwi{display:grid;grid-template-columns:7.5em 12em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:9px 14px;text-decoration:none;color:inherit}
 .pwi+.pwi{border-top:1px solid var(--line)}
@@ -698,6 +700,14 @@ function viewTuLoai(params){
   V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ setHashQuiet(b.dataset.h); render(false); });
 }
 
+// Chữ Hán trong phần nghĩa (vd "như 塞屎 sag4 sai2") thành link tra từ đó
+function hanLink(s){ s=String(s||"");
+  const re=/([\u3400-\u9fff\uf900-\ufaff]+)((?:\s+[a-zêôA-ZÊÔ()]+\d)*)/g; let out="", last=0, m;
+  while((m=re.exec(s))){ out+=esc(s.slice(last,m.index)); last=re.lastIndex;
+    const h=m[1], rd=m[2].trim(), norm=x=>fold(String(x||"")).replace(/\s+/g," ").trim();
+    const w=words.find(x=>x.han===h&&rd&&(norm(x.py)===norm(rd)||norm(x.py2)===norm(rd)))||words.find(x=>x.han===h);
+    out+=`<a class="hlink" href="${w?wordHref(w):"#?q="+encodeURIComponent(h)}"><span class="han">${esc(h)}</span>${rd?" "+pyHtml(rd):""}</a>`; }
+  return out+esc(s.slice(last)); }
 function viewChuDe(params){
   const groups=new Map(); for(const t of topicMap.keys()){ const g=topicGroupOf(t); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(t); }
   const order=[...TOPIC_GROUPS.map(g=>g[0]),"Khác"].filter(g=>groups.has(g));
@@ -768,7 +778,7 @@ function viewWord(han,py){
       <div class="sec dmain"><h2 class="h2">${w.senses.length>1?w.senses.length+" nghĩa":"Nghĩa"}</h2>
         ${w.senses.some(s=>s.exTc||s.exVi)?exBar():""}
         <div class="senses">${w.senses.map((s,i)=>`<article class="sense"><div class="sh">${w.senses.length>1?`<span class="num">${i+1}</span>`:""}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-            ${(()=>{ const ms=splitMean(s.vi1); return ms.length>1?`<ol class="mlist">${ms.map((m,j)=>`<li><i>${String.fromCharCode(97+j)}</i><span>${esc(m)}</span></li>`).join("")}</ol>`:(s.vi1?`<div class="m">${esc(s.vi1)}</div>`:(()=>{ const h=(String(s.see||"").match(/\p{Script=Han}+/u)||[])[0], t=h&&words.find(x=>x.han===h&&x.mean);
+            ${(()=>{ const ms=splitMean(s.vi1); return ms.length>1?`<ol class="mlist">${ms.map((m,j)=>`<li><i>${String.fromCharCode(97+j)}</i><span>${hanLink(m)}</span></li>`).join("")}</ol>`:(s.vi1?`<div class="m">${hanLink(s.vi1)}</div>`:(()=>{ const h=(String(s.see||"").match(/\p{Script=Han}+/u)||[])[0], t=h&&words.find(x=>x.han===h&&x.mean);
               return t?`<div class="m">Như <a href="${wordHref(t)}" style="color:var(--primary-deep)"><span class="han">${esc(t.han)}</span> ${pyHtml(t.py)}</a>: ${esc(t.mean)}</div>`:`<div class="m">—</div>`; })()); })()}
             ${s.vi2?`<div class="alt2">Cũng nói: ${esc(s.vi2)}</div>`:""}
             ${(()=>{ const zs=splitMean(s.zh); return zs.length?`<div class="zhs">${zs.map(z=>`<span>${esc(z)}</span>`).join("")}</div>`:""; })()}
