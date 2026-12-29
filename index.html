@@ -160,6 +160,10 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .homo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .homo a{font-family:var(--f-han);font-size:1.2rem;padding:2px 8px;border-radius:8px;background:var(--surface)}
 .homo a:hover{background:var(--primary-soft)}
+.stnum{display:flex;flex-wrap:wrap;gap:10px 26px;margin:8px 0 4px}
+.stnum>div:not(.muted){display:flex;flex-direction:column}
+.stnum b{font-size:1.5rem;line-height:1.1}
+.stnum span{font-size:.82rem;color:var(--muted)}
 .stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:8px}
 .stl{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:3px;font-size:.95rem}
 .stl li a{color:var(--ink);text-decoration:none}
@@ -1333,9 +1337,11 @@ setFs((()=>{ try{ return +localStorage.getItem("tdt_fs")||0; }catch{ return 0; }
 // ---------- thống kê lượt tra (ẩn danh, ghi vào Google Sheets của tác giả) ----------
 const STAT_URL=""; // địa chỉ ứng dụng web Google Apps Script; để trống = tắt
 let _lqT=null;
+// Mã ẩn danh của trình duyệt (chuỗi ngẫu nhiên, không chứa thông tin cá nhân): để đếm số người dùng, người quay lại
+function uid(){ try{ let u=localStorage.getItem("tdt_uid"); if(!u){ const a=new Uint8Array(8); crypto.getRandomValues(a); u="u-"+[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); localStorage.setItem("tdt_uid",u); } return u; }catch{ return ""; } }
 function logQ(kind,q,n){ if(!STAT_URL||admin) return; q=String(q||"").trim(); if(!q||q.length>60) return;
   clearTimeout(_lqT); _lqT=setTimeout(()=>{ const k="tdt_lq|"+kind+"|"+q.toLowerCase(); try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch{}
-    fetch(STAT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:kind,q,n})}).catch(()=>{}); },2500); }
+    fetch(STAT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:kind,q,n,u:uid()})}).catch(()=>{}); },2500); }
 async function statCard(box){
   if(!STAT_URL){ box.innerHTML=`<div class="card-h">${ico("search")}<h2 class="h2">Thống kê tra cứu</h2></div><div class="msg warn">Chưa bật. Cần tạo bảng Google Sheets ghi lượt tra rồi dán địa chỉ vào trang.</div>`; return; }
   let days=+(sessionStorage.getItem("tdt_sd")||30);
@@ -1343,7 +1349,7 @@ async function statCard(box){
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ days=+b.dataset.d; sessionStorage.setItem("tdt_sd",days); draw(); });
     try{ const j=await (await fetch(STAT_URL+"?days="+days,{cache:"no-store"})).json();
       const list=(a,kind)=>a.length?`<ol class="stl">${a.map(([q,n])=>`<li><a href="${kind==="han"?"#han-tu?q=":kind==="ten"?"#ten?q=":"#?q="}${encodeURIComponent(q)}">${isHan(q)?`<span class="han">${esc(q)}</span>`:esc(q)}</a><b>${n}</b></li>`).join("")}</ol>`:`<div class="muted">Chưa có</div>`;
-      box.lastElementChild.outerHTML=`<div class="muted" style="margin:6px 0 4px">${(j.total||0).toLocaleString("vi-VN")} lượt tra${j.since?" · từ "+esc(j.since):""}</div>
+      box.lastElementChild.outerHTML=`<div class="stnum"><div><b>${(j.total||0).toLocaleString("vi-VN")}</b><span>lượt tra</span></div><div><b>${(j.users||0).toLocaleString("vi-VN")}</b><span>người dùng</span></div><div><b>${(j.back||0).toLocaleString("vi-VN")}</b><span>người quay lại</span></div>${j.since?`<div class="muted" style="align-self:center;font-size:.85rem">từ ${esc(j.since)}</div>`:""}</div>
         <div class="stgrid"><div><div class="lbl">Tra nhiều nhất</div>${list(j.tu||[],"tu")}</div>
         <div><div class="lbl">Tra mà không có kết quả</div><div class="muted" style="font-size:.85rem;margin-bottom:6px">Gợi ý từ nên bổ sung</div>${list(j.miss||[],"tu")}</div>
         <div><div class="lbl">Hán tự</div>${list(j.han||[],"han")}</div>
