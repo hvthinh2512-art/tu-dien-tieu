@@ -1335,7 +1335,7 @@ document.querySelectorAll(".fsz button").forEach(b=>b.onclick=()=>setFs(+b.datas
 setFs((()=>{ try{ return +localStorage.getItem("tdt_fs")||0; }catch{ return 0; } })());
 
 // ---------- thống kê lượt tra (ẩn danh, ghi vào Google Sheets của tác giả) ----------
-const STAT_URL=""; // địa chỉ ứng dụng web Google Apps Script; để trống = tắt
+const STAT_URL="https://script.google.com/macros/s/AKfycbydpOqFjB1ZF964SnJu-6F5LpJhZWRAR_vizreHGkwT39ayIHV5yAVwvjbUPi0c-ZJshA/exec"; // địa chỉ ứng dụng web Google Apps Script; để trống = tắt
 let _lqT=null;
 // Mã ẩn danh của trình duyệt (chuỗi ngẫu nhiên, không chứa thông tin cá nhân): để đếm số người dùng, người quay lại
 function uid(){ try{ let u=localStorage.getItem("tdt_uid"); if(!u){ const a=new Uint8Array(8); crypto.getRandomValues(a); u="u-"+[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); localStorage.setItem("tdt_uid",u); } return u; }catch{ return ""; } }
