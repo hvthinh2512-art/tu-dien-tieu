@@ -6,6 +6,8 @@
 <title>Từ điển Tiếng Tiều</title>
 <meta name="description" content="Tra từ tiếng Triều Châu (Tiều) theo chữ Hán, phiên âm, phiên âm bồi và nghĩa tiếng Việt.">
 <meta name="theme-color" content="#fdfcf9">
+<meta name="author" content="Huỳnh Vĩnh Thịnh (黄永盛)">
+<meta name="copyright" content="© 2026 Huỳnh Vĩnh Thịnh (黄永盛). Bảo lưu mọi quyền.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b5342a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -158,6 +160,15 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .homo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .homo a{font-family:var(--f-han);font-size:1.2rem;padding:2px 8px;border-radius:8px;background:var(--surface)}
 .homo a:hover{background:var(--primary-soft)}
+.sitefoot{margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:.86rem;color:var(--muted)}
+.sitefoot a{color:var(--primary-deep);text-decoration:none}
+.sitefoot a:hover{text-decoration:underline}
+.about{display:flex;flex-direction:column;gap:16px;max-width:760px}
+.ahero{display:flex;gap:16px;align-items:center}
+.ahero .logo.big{width:64px;height:64px;font-size:2rem;flex:none}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;display:flex;flex-direction:column;gap:8px;line-height:1.6}
+.acard ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.aname{font-size:1.35rem;font-weight:700}
 .hlink{color:var(--primary-deep);text-decoration:none;border-bottom:1px dashed currentColor}
 .hlink:hover{background:var(--primary-soft)}
 .pwl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem}
@@ -377,7 +388,8 @@ details.help code{background:#fff;border-radius:6px;padding:1px 6px}
 </head>
 <body>
 <header class="top"><div class="wrap"><div class="logo">潮</div><div><div class="name">Từ điển Tiếng Tiều</div><div class="sub" id="count">Đang tải…</div></div><nav class="topnav" id="nav2" aria-label="Điều hướng"></nav><div class="fsz" role="group" aria-label="Cỡ chữ"><button type="button" data-fs="0" aria-label="Chữ thường" style="font-size:.8rem">A</button><button type="button" data-fs="1" aria-label="Chữ lớn" style="font-size:.95rem">A</button><button type="button" data-fs="2" aria-label="Chữ rất lớn" style="font-size:1.1rem">A</button></div></div></header>
-<main><div class="wrap"><div class="view" id="view"><div class="loading">Đang tải từ điển…</div></div></div></main>
+<main><div class="wrap"><div class="view" id="view"><div class="loading">Đang tải từ điển…</div></div>
+<footer class="sitefoot"><div>© 2026 <b>Huỳnh Vĩnh Thịnh</b> <span class="han">黄永盛</span> · Biên soạn và tổng hợp</div><a href="#gioi-thieu">Giới thiệu và bản quyền</a></footer></div></main>
 <div class="bar"><nav id="nav" aria-label="Điều hướng"></nav></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -1136,7 +1148,10 @@ function workbookBytes(rows,hrows,nrows=NAMES){
   return new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true}));
 }
 const packRows=(rows,keys)=>rows.map(e=>{ const a=keys.map(k=>e[k]||""); while(a.length&&!a[a.length-1]) a.pop(); return a; });
-function jsonBytes(rows,xlsxBytes,nrows=NAMES){ return te.encode(JSON.stringify({v:1,fields:KEYS,xlsxBytes,rows:packRows(rows,KEYS),names:{fields:NKEYS,rows:packRows(nrows||[],NKEYS)}})); }
+// Dấu nhận dạng ẩn (ký tự không hiển thị) gắn vào một số câu dịch ví dụ, để chứng minh nguồn gốc khi dữ liệu bị chép
+const WMARK="\u200B\u200D\u200C\u200D\u200B";
+const watermark=rows=>rows.map((e,i)=>e.exVi&&(i*7+3)%97===0&&!String(e.exVi).endsWith(WMARK)?{...e,exVi:e.exVi+WMARK}:e);
+function jsonBytes(rows,xlsxBytes,nrows=NAMES){ return te.encode(JSON.stringify({v:1,owner:"© 2026 Huỳnh Vĩnh Thịnh (黄永盛). Bảo lưu mọi quyền. Không sao chép hàng loạt, không dùng huấn luyện AI.",fields:KEYS,xlsxBytes,rows:packRows(watermark(rows),KEYS),names:{fields:NKEYS,rows:packRows(nrows||[],NKEYS)}})); }
 function saveFile(name,bytes,type){ const url=URL.createObjectURL(new Blob([bytes],{type:type||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }
 const entryKey=e=>[clean(e.han),fold(e.py).replace(/\s+/g," "),norm(e.vi1)].join("|");
@@ -1308,6 +1323,33 @@ function setFs(n){ document.documentElement.classList.remove("fs1","fs2"); if(n>
 document.querySelectorAll(".fsz button").forEach(b=>b.onclick=()=>setFs(+b.dataset.fs));
 setFs((()=>{ try{ return +localStorage.getItem("tdt_fs")||0; }catch{ return 0; } })());
 
+// ---------- giới thiệu, bản quyền ----------
+const OWNER={name:"Huỳnh Vĩnh Thịnh",han:"黄永盛",intro:"Dự án hướng dẫn học và nói tiếng Triều Châu dành cho cộng đồng người Triều Châu ở Việt Nam."};
+const ownerMail=()=>["hvthinh2512","gmail.com"].join("@"); // ghép lúc chạy để bot quét email khó lấy
+function viewAbout(){
+  document.title="Giới thiệu · Từ điển Tiếng Tiều";
+  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button></div>
+  <section class="about">
+    <div class="ahero"><div class="logo big">潮</div><div><h1 class="h1">Từ điển Tiếng Tiều</h1><p class="muted">${esc(OWNER.intro)}</p></div></div>
+    <div class="acard"><div class="lbl">Tác giả</div>
+      <div class="aname">${esc(OWNER.name)} <span class="han">${esc(OWNER.han)}</span></div>
+      <p>Biên soạn, tổng hợp và kiểm tra toàn bộ dữ liệu: từ vựng, phiên âm, âm bồi, ví dụ, bảng Hán tự và tên tiếng Tiều.</p>
+      <p>Liên hệ: <a href="#" id="mail" class="hlink">bấm để hiện email</a></p></div>
+    <div class="acard"><div class="lbl">Bản quyền</div>
+      <p>© 2026 ${esc(OWNER.name)} (${esc(OWNER.han)}). Bảo lưu mọi quyền đối với dữ liệu của từ điển.</p>
+      <ul>
+        <li>Được tự do <b>tra cứu và dùng để học, dạy</b>, chia sẻ đường link trang.</li>
+        <li>Khi trích dẫn, vui lòng <b>ghi rõ nguồn</b>: “Từ điển Tiếng Tiều – ${esc(OWNER.name)}”.</li>
+        <li><b>Không</b> sao chép hàng loạt, thu thập tự động (cào dữ liệu), đăng lại hay bán dữ liệu dưới bất kỳ hình thức nào khi chưa được tác giả đồng ý.</li>
+        <li><b>Không</b> dùng dữ liệu để huấn luyện, tinh chỉnh hay làm dữ liệu cho hệ thống trí tuệ nhân tạo (AI).</li>
+      </ul>
+      <p class="muted" style="font-size:.9rem">Dữ liệu có gắn dấu nhận dạng riêng để chứng minh nguồn gốc khi bị sao chép.</p></div>
+  </section>`;
+  $("bk").onclick=goBack;
+  $("mail").onclick=e=>{ e.preventDefault(); const m=ownerMail(), a=e.currentTarget; if(a.dataset.on){ location.href="mailto:"+m; return; } a.textContent=m; a.dataset.on="1"; };
+}
+console.log("%cTừ điển Tiếng Tiều © 2026 Huỳnh Vĩnh Thịnh (黄永盛). Dữ liệu được bảo hộ bản quyền; không sao chép hàng loạt hay dùng để huấn luyện AI.","color:#a8352c;font-weight:bold");
+
 // ---------- router ----------
 const NAV=[["search","#","Tra cứu"],["han","#han-tu","Hán tự"],["tieu","#muc-luc","Mục lục"],["lock","#quan-tri","Quản trị"]];
 const ML=[["am-tieu","Âm Tiều"],["am-viet","Âm Việt"],["chu-de","Chủ đề"],["tu-loai","Từ loại"]];
@@ -1327,6 +1369,7 @@ function render(resetScroll=true){
   else if(path==="han-tu"){ active="#han-tu"; viewHanTu(params); }
   else if(path==="ten"){ active="#han-tu"; viewTen(params); }
   else if(path.startsWith("chu/")){ active="#han-tu"; viewChu(decodeURIComponent(path.slice(4))); }
+  else if(path==="gioi-thieu"){ active=""; viewAbout(); }
   else if(path==="quan-tri"){ active="#quan-tri"; viewAdmin(); }
   else viewTra(params);
   drawNav(active);
