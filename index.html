@@ -70,6 +70,26 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .namecard small{color:var(--muted);font-size:.85rem}
 .namecard svg{color:var(--muted)}
 .newcard .c{background:var(--primary)}
+.svcard .c{background:#c8922a}.svcard .c .ico{width:24px;height:24px}
+.tbr{display:flex;gap:8px;align-items:center}
+.savebtn .ico{fill:none}
+.savebtn.on{background:#fbf1de;color:#8a5a0c}
+.svrow{position:relative}
+.svrow .row{padding-right:52px}
+.svx{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:var(--surface);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer}
+.svx:hover{background:#fbe9e4;color:#b0482f}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.qz{position:fixed;inset:0;background:rgba(20,24,32,.55);z-index:70;display:grid;place-items:center;padding:16px}
+.qzbox{width:min(460px,100%);background:var(--bg,#fffdf8);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.qztop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:600}
+.qzcard{border:1px solid var(--line);background:var(--card,#fff);border-radius:18px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center;cursor:pointer;color:var(--ink)}
+.qzh{font-size:clamp(56px,18vw,96px);line-height:1.1}
+.qzhint{color:var(--faint);font-size:.9rem}
+.qzp{font-size:1.5rem;font-weight:700}
+.qzb{color:var(--muted);font-size:1.15rem}
+.qzm{font-size:1.05rem;max-height:7.5em;overflow:auto}
+.qznav{display:flex;justify-content:space-between}
 .newcard .nprev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;font-family:var(--f-han)}
 .nres{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 18px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));border:1px solid var(--line)}
 .nres .lb{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -447,6 +467,8 @@ const INIT_ORDER=["b","p","bh","m","d","t","n","l","z","c","s","r","g","k","gh",
 const VN_LETTERS="A Ă Â B C Ch D Đ E Ê G Gh Gi H I K Kh L M N Ng Ngh Nh O Ô Ơ P Ph Qu R S T Th Tr U Ư V X Y".split(" ");
 const VN_DOUBLE=["Ngh","Ch","Gh","Gi","Kh","Ng","Nh","Ph","Qu","Th","Tr"];
 const ICON={
+  star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  starf:'<path d="m12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
   tieu:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14v6M14 17h6"/>',
   viet:'<path d="M4 19 9 5l5 14M5.8 14h6.4"/><path d="M15.5 19v-6.5a2.5 2.5 0 0 1 5 0V19M15.5 15.5h5"/>',
@@ -654,6 +676,8 @@ function viewTra(params){
       box.innerHTML=installHtml()+`<div class="view" style="gap:18px">
         ${tw?`<a class="today" href="${wordHref(tw)}"><div class="bh${hanPer(tw.han)?" q"+hanPer(tw.han):""}">${hanRows(tw.han)}</div><div><div class="lb">Từ hôm nay</div><div class="py">${pyHtml(tw.py)}</div>${tw.boi?`<div class="bo">${esc(tw.boi)}</div>`:""}<div class="mn">${esc(tw.senses[0].vi1||tw.mean)}</div></div></a>`:""}
         ${NAMES.length?`<a class="namecard" href="#ten"><span class="c">名</span><span><b>Tên bạn đọc tiếng Tiều thế nào?</b><small>Gõ họ tên tiếng Việt, xem chữ Hán và cách đọc</small></span>${ico("right")}</a>`:""}
+        ${(()=>{ const s=getSaved(); if(!s.length) return ""; const nw=s.filter(o=>o.t==="w").length, nc=s.length-nw;
+          return `<a class="namecard svcard" href="#da-luu"><span class="c">${ico("starf")}</span><span><b>Từ đã lưu</b><small>${[nw?nw+" từ":"",nc?nc+" chữ Hán":""].filter(Boolean).join(" · ")} · bấm để xem lại, ôn tập</small><small class="han nprev">${s.slice(0,5).map(o=>esc(o.t==="c"?o.k:o.h)).join(" · ")}</small></span>${ico("right")}</a>`; })()}
         ${(()=>{ const g=newGroups(); if(!g.length) return ""; const [d,ws]=g[0];
           return `<a class="namecard newcard" href="#tu-moi"><span class="c">新</span><span><b>Từ mới cập nhật</b><small>${dateVN(d)} · thêm ${ws.length.toLocaleString("vi-VN")} từ</small><small class="han nprev">${ws.slice(0,4).map(w=>esc(w.han)).join(" · ")}…</small></span>${ico("right")}</a>`; })()}
         ${rc.length?`<div class="recent"><div class="lbl" style="display:flex;justify-content:space-between">Tra gần đây <button type="button" class="linkbtn" id="rcx" style="border:0;background:none;color:var(--muted);font-size:.8rem">Xoá</button></div><div class="chips">${rc.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`:""}
@@ -833,7 +857,7 @@ function viewWord(han,py){
   for(const x of (refIndex().get(w.han)||[])) if(x!==w&&x.han!==w.han&&!seeW.includes(x)) seeW.push(x);
   for(const x of words) if(x!==w&&x.han===w.han&&w.han&&!seeW.includes(x)) seeW.unshift(x);
   const synW=synonyms(w).filter(x=>!seeW.includes(x));
-  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><button class="btn" id="cp" type="button">${ico("link")}Chép link</button></div>
+  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><span class="tbr">${saveBtn("w",w.key,{h:w.han,p:w.py,b:w.boi||"",m:String(w.mean||"").slice(0,120)})}<button class="btn" id="cp" type="button">${ico("link")}Chép link</button></span></div>
     <div class="detail">
       <div class="hero"><div class="big${hanPer(w.han)?" r"+hanPer(w.han):[...(w.han||"")].length>=3?" long":""}">${hanRows(w.han)}</div>${w.han2?`<div class="alt2">Cũng viết: <span class="han" style="font-size:1.25rem;color:var(--ink)">${esc(w.han2)}</span></div>`:""}<div class="py">${pyHtml(w.py)}</div>
         ${prons.length?`<div class="prons">${prons.map(([l,v])=>`<div class="p"><small>${l}</small><b>${v}</b></div>`).join("")}</div>`:""}
@@ -891,6 +915,50 @@ const findChar=c=>HAN.get(c)||HAN.get(HANF.get(c));
 const byRank=(a,b)=>a.rank-b.rank||a.order-b.order;
 const tileHtml=(o,rd,sub)=>`<a class="htile" href="#chu/${encodeURIComponent(o.c)}"><span class="c">${esc(o.c)}</span><span class="r">${pyHtml(rd||o.main)}</span><span class="v">${esc(sub||o.hv||"")}</span></a>`;
 const sylGroup=s=>{ const i=initialOf(s); if(i) return i; if(/^(ng|m)h?\d*$/.test(fold(s))) return "v:Ng"; return "v:"+((s[0]||"?").toUpperCase()); };
+// ---------- lưu từ để xem sau (lưu trên máy người dùng) ----------
+const SAVED="tdt_saved";
+const getSaved=()=>{ try{ return JSON.parse(localStorage.getItem(SAVED)||"[]"); }catch{ return []; } };
+const putSaved=a=>{ try{ localStorage.setItem(SAVED,JSON.stringify(a)); }catch{} };
+const svId=o=>o.t+":"+o.k;
+const isSaved=(t,k)=>getSaved().some(o=>o.t===t&&o.k===k);
+function toggleSaved(o){ const a=getSaved(), i=a.findIndex(x=>x.t===o.t&&x.k===o.k); if(i>=0){ a.splice(i,1); putSaved(a); return false; } a.unshift({...o,d:Date.now()}); putSaved(a); return true; }
+function saveBtn(t,k,snap){ const on=isSaved(t,k); return `<button class="btn savebtn${on?" on":""}" type="button" data-sv="${esc(t)}" data-k="${esc(k)}" data-snap="${esc(JSON.stringify(snap))}" aria-pressed="${on}">${ico(on?"starf":"star")}<span>${on?"Đã lưu":"Lưu"}</span></button>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-sv]"); if(!b) return;
+  const on=toggleSaved({t:b.dataset.sv,k:b.dataset.k,...JSON.parse(b.dataset.snap||"{}")});
+  b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.innerHTML=`${ico(on?"starf":"star")}<span>${on?"Đã lưu":"Lưu"}</span>`;
+  toast(on?"Đã lưu. Xem lại ở mục “Từ đã lưu” trên trang chủ.":"Đã bỏ lưu"); });
+function toast(msg){ let el=document.getElementById("toast"); if(!el){ el=document.createElement("div"); el.id="toast"; document.body.appendChild(el); }
+  el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2200); }
+function viewSaved(params){
+  document.title="Từ đã lưu · Từ điển Tiếng Tiều";
+  const a=getSaved(), W=a.filter(o=>o.t==="w"), C=a.filter(o=>o.t==="c");
+  let tab=params.get("t")==="c"?"c":params.get("t")==="w"?"w":(W.length||!C.length?"w":"c");
+  const rowW=o=>{ const w=byKey.get(o.k); return `<div class="svrow">${w?rowHtml(w):`<a class="row" href="#?q=${encodeURIComponent(o.h||"")}"><span class="${chCls(o.h)}">${esc(o.h)}</span><span class="tx"><b>${pyHtml(o.p)}</b><span class="mean">${esc(o.m||"")}</span></span></a>`}<button type="button" class="svx" data-x="${esc(svId(o))}" aria-label="Bỏ lưu" title="Bỏ lưu">×</button></div>`; };
+  const rowC=o=>`<div class="svrow"><a class="row" href="#chu/${encodeURIComponent(o.k)}"><span class="ch">${esc(o.k)}</span><span class="tx"><b>${pyHtml(o.p||"")}</b><span class="mean">${esc(o.m||"")}</span></span></a><button type="button" class="svx" data-x="${esc(svId(o))}" aria-label="Bỏ lưu" title="Bỏ lưu">×</button></div>`;
+  const L=tab==="w"?W:C;
+  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button>${L.length?`<button class="btn primary" id="svq" type="button">${ico("star")}Ôn tập</button>`:""}</div>
+    <div><h1 class="h1">Từ đã lưu</h1><div class="muted">Lưu trên máy này. Đổi máy hoặc xoá dữ liệu trình duyệt thì danh sách sẽ mất.</div></div>
+    <nav class="seg" style="margin-top:14px">${[["w","Từ",W.length],["c","Chữ Hán",C.length]].map(([k,l,n])=>`<a href="#da-luu?t=${k}" class="${k===tab?"on":""}">${l} · ${n}</a>`).join("")}</nav>
+    ${L.length?`<div class="rows" style="margin-top:12px">${L.map(tab==="w"?rowW:rowC).join("")}</div>`
+      :`<div class="empty" style="margin-top:12px"><div class="han">☆</div><b>Chưa lưu ${tab==="w"?"từ":"chữ"} nào</b><span>Bấm nút “Lưu” ở trang ${tab==="w"?"một từ":"một chữ Hán"} để thêm vào đây.</span></div>`}`;
+  $("bk").onclick=goBack;
+  V.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ putSaved(getSaved().filter(o=>svId(o)!==b.dataset.x)); render(false); });
+  if($("svq")) $("svq").onclick=()=>quiz(L.map(o=>{ const w=o.t==="w"?byKey.get(o.k):null; return {h:o.t==="c"?o.k:(w?.han||o.h), p:w?.py||o.p, b:w?.boi||o.b||"", m:w?.mean||o.m||""}; }));
+}
+// Ôn tập kiểu thẻ: hiện chữ Hán, bấm để xem cách đọc và nghĩa
+function quiz(list){ const a=[...list].sort(()=>Math.random()-.5); let i=0, open=false;
+  const ov=document.createElement("div"); ov.className="qz"; document.body.appendChild(ov); document.body.style.overflow="hidden";
+  const close=()=>{ ov.remove(); document.body.style.overflow=""; document.removeEventListener("keydown",key); };
+  const draw=()=>{ const x=a[i]; ov.innerHTML=`<div class="qzbox"><div class="qztop"><span>${i+1} / ${a.length}</span><button type="button" class="iconbtn" data-q="x" aria-label="Đóng">${ico("x")}</button></div>
+      <button type="button" class="qzcard${open?" open":""}" data-q="flip"><span class="qzh han">${esc(x.h)}</span>
+        ${open?`<span class="qzp">${pyHtml(x.p)}</span>${x.b?`<span class="qzb">${esc(x.b)}</span>`:""}<span class="qzm">${esc(x.m)}</span>`:`<span class="qzhint">Bấm để xem cách đọc và nghĩa</span>`}</button>
+      <div class="qznav"><button type="button" class="btn" data-q="prev" ${i?"":"disabled"}>‹ Trước</button><button type="button" class="btn primary" data-q="next">${i<a.length-1?"Tiếp ›":"Xong"}</button></div></div>`; };
+  const go=k=>{ if(k==="x") return close(); if(k==="flip"){ open=!open; return draw(); }
+    if(k==="next"){ if(i>=a.length-1) return close(); i++; open=false; draw(); } if(k==="prev"&&i){ i--; open=false; draw(); } };
+  ov.onclick=e=>{ const b=e.target.closest("[data-q]"); if(b) go(b.dataset.q); else if(e.target===ov) close(); };
+  const key=e=>{ if(e.key==="Escape") close(); else if(e.key===" "||e.key==="Enter"){ e.preventDefault(); go("flip"); } else if(e.key==="ArrowRight") go("next"); else if(e.key==="ArrowLeft") go("prev"); };
+  document.addEventListener("keydown",key); draw(); }
+
 const HREC="tdt_hrecent";
 const getHRec=()=>{ try{ return JSON.parse(localStorage.getItem(HREC)||"[]"); }catch{ return []; } };
 const pushHRec=c=>{ try{ localStorage.setItem(HREC,JSON.stringify([c,...getHRec().filter(x=>x!==c)].slice(0,16))); }catch{} };
@@ -975,7 +1043,7 @@ document.addEventListener("click",e=>{ const a=e.target.closest(".rdrow"); if(!a
 function viewChu(c){
   if(needHan()) return;
   const o=findChar(c);
-  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><a class="btn" href="#han-tu">${ico("search")}Tra chữ khác</a></div>
+  V.innerHTML=`<div class="topbar"><button class="iconbtn" id="bk" aria-label="Quay lại">${ico("back")}</button><span class="tbr">${o?saveBtn("c",o.c,{p:o.main,m:[o.hv,o.vi].filter(Boolean).join(" · ").slice(0,120)}):""}<a class="btn" href="#han-tu">${ico("search")}Tra chữ khác</a></span></div>
     ${o?chuHtml(o):`<div class="empty"><div class="han">${esc(c)}</div><b>Chữ này chưa có trong bảng Hán tự</b><a class="btn primary" href="#?q=${encodeURIComponent(c)}">Tra “${esc(c)}” trong từ điển</a></div>`}`;
   if(o){ document.title=`${o.c} ${o.main} · Hán tự · Từ điển Tiếng Tiều`; pushHRec(o.c); }
   $("bk").onclick=goBack;
@@ -1465,6 +1533,7 @@ function render(resetScroll=true){
   else if(path==="ten"){ active="#han-tu"; viewTen(params); }
   else if(path.startsWith("chu/")){ active="#han-tu"; viewChu(decodeURIComponent(path.slice(4))); }
   else if(path==="tu-moi"){ viewNew(); }
+  else if(path==="da-luu"){ viewSaved(params); }
   else if(path==="gioi-thieu"){ active=""; viewAbout(); }
   else if(path==="quan-tri"){ active="#quan-tri"; viewAdmin(); }
   else viewTra(params);
