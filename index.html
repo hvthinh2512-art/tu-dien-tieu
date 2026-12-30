@@ -170,7 +170,13 @@ mark.q{background:#fff1b8;color:inherit;border-radius:4px;padding:0 2px}
 .stl{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:3px;font-size:.95rem}
 .stl li a{color:var(--ink);text-decoration:none}
 .stl li a:hover{color:var(--primary-deep);text-decoration:underline}
-.stl li b{float:right;color:var(--muted);font-weight:600}
+.stl li a{overflow-wrap:anywhere}
+.stx{float:right;display:flex;align-items:baseline;gap:2px;margin-left:8px}
+.stl li b{color:var(--muted);font-weight:600}
+.stdel{border:0;background:none;color:var(--faint);font-size:1.05rem;line-height:1;padding:0 4px;border-radius:6px;cursor:pointer}
+.stdel:hover{color:#b0482f;background:#fbe9e4}
+.stfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.stchk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
 .newsec{display:flex;flex-direction:column;gap:8px}
 .morelink{font-size:.88rem;color:var(--primary-deep);text-decoration:none;font-weight:600;white-space:nowrap;text-transform:none;letter-spacing:0}
 .morelink:hover{text-decoration:underline}
@@ -1362,7 +1368,9 @@ const STAT_URL="https://script.google.com/macros/s/AKfycbydpOqFjB1ZF964SnJu-6F5L
 let _lqT=null;
 // Mã ẩn danh của trình duyệt (chuỗi ngẫu nhiên, không chứa thông tin cá nhân): để đếm số người dùng, người quay lại
 function uid(){ try{ let u=localStorage.getItem("tdt_uid"); if(!u){ const a=new Uint8Array(8); crypto.getRandomValues(a); u="u-"+[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); localStorage.setItem("tdt_uid",u); } return u; }catch{ return ""; } }
-function logQ(kind,q,n){ if(!STAT_URL||admin) return; q=String(q||"").trim(); if(!q||q.length>60) return;
+const noLog=()=>{ try{ return localStorage.getItem("tdt_nolog")==="1"; }catch{ return false; } };
+function logQ(kind,q,n){ if(!STAT_URL||admin||noLog()) return; q=String(q||"").trim(); if(!q||q.length>60) return;
+  if(!/\p{Script=Han}/u.test(q)&&q.replace(/[^\p{L}\p{N}]/gu,"").length<2) return; // bỏ chữ đang gõ dở: "A", "L", "Đ"…
   clearTimeout(_lqT); _lqT=setTimeout(()=>{ const k="tdt_lq|"+kind+"|"+q.toLowerCase(); try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch{}
     fetch(STAT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:kind,q,n,u:uid()})}).catch(()=>{}); },2500); }
 async function statCard(box){
@@ -1371,13 +1379,28 @@ async function statCard(box){
   const draw=async()=>{ box.innerHTML=`<div class="card-h">${ico("search")}<h2 class="h2">Thống kê tra cứu</h2></div><div class="chips" id="sdays">${[[7,"7 ngày"],[30,"30 ngày"],[0,"Tất cả"]].map(([d,l])=>`<button type="button" data-d="${d}" class="${d===days?"on":""}">${l}</button>`).join("")}</div><div class="muted">Đang tải…</div>`;
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ days=+b.dataset.d; sessionStorage.setItem("tdt_sd",days); draw(); });
     try{ const j=await (await fetch(STAT_URL+"?days="+days,{cache:"no-store"})).json();
-      const list=(a,kind)=>a.length?`<ol class="stl">${a.map(([q,n])=>`<li><a href="${kind==="han"?"#han-tu?q=":kind==="ten"?"#ten?q=":"#?q="}${encodeURIComponent(q)}">${isHan(q)?`<span class="han">${esc(q)}</span>`:esc(q)}</a><b>${n}</b></li>`).join("")}</ol>`:`<div class="muted">Chưa có</div>`;
+      const list=(a,kind)=>a.length?`<ol class="stl">${a.map(([q,n])=>`<li><a href="${kind==="han"?"#han-tu?q=":kind==="ten"?"#ten?q=":"#?q="}${encodeURIComponent(q)}">${isHan(q)?`<span class="han">${esc(q)}</span>`:esc(q)}</a><span class="stx"><b>${n}</b><button type="button" class="stdel" data-k="${kind}" data-q="${esc(q)}" title="Xóa mục này" aria-label="Xóa">×</button></span></li>`).join("")}</ol>`:`<div class="muted">Chưa có</div>`;
       box.lastElementChild.outerHTML=`<div class="stnum"><div><b>${(j.total||0).toLocaleString("vi-VN")}</b><span>lượt tra</span></div><div><b>${(j.users||0).toLocaleString("vi-VN")}</b><span>người dùng</span></div><div><b>${(j.back||0).toLocaleString("vi-VN")}</b><span>người quay lại</span></div>${j.since?`<div class="muted" style="align-self:center;font-size:.85rem">từ ${esc(j.since)}</div>`:""}</div>
         <div class="stgrid"><div><div class="lbl">Tra nhiều nhất</div>${list(j.tu||[],"tu")}</div>
         <div><div class="lbl">Tra mà không có kết quả</div><div class="muted" style="font-size:.85rem;margin-bottom:6px">Gợi ý từ nên bổ sung</div>${list(j.miss||[],"tu")}</div>
         <div><div class="lbl">Hán tự</div>${list(j.han||[],"han")}</div>
         <div><div class="lbl">Tên tiếng Tiều</div>${list(j.ten||[],"ten")}</div></div>`;
+      box.insertAdjacentHTML("beforeend",`<div class="stfoot"><label class="stchk"><input type="checkbox" id="stnl" ${noLog()?"checked":""}> Không tính lượt tra trên máy này</label>
+        <button type="button" class="btn" id="stall">Xóa tất cả</button></div><div id="stmsg"></div>`);
+      $("stnl").onchange=e=>{ try{ localStorage.setItem("tdt_nolog",e.target.checked?"1":"0"); }catch{} };
+      box.querySelectorAll(".stdel").forEach(b=>b.onclick=()=>statDel({k:b.dataset.k,q:b.dataset.q},`“${b.dataset.q}”`));
+      $("stall").onclick=()=>{ if(confirm("Xóa TẤT CẢ dữ liệu thống kê? Không khôi phục được.")) statDel({all:"1"},"tất cả"); };
     }catch(e){ box.lastElementChild.outerHTML=`<div class="msg err">Không tải được thống kê. Kiểm tra lại địa chỉ Google Apps Script.</div>`; } };
+  // Xóa dữ liệu thống kê: cần mã xóa (đặt trong mã Apps Script), nhập một lần, lưu trên máy này
+  async function statDel(o,label){ const msg=t=>{ const m=$("stmsg"); if(m) m.innerHTML=t; };
+    let key=""; try{ key=localStorage.getItem("tdt_delkey")||""; }catch{}
+    if(!key){ key=(prompt("Nhập mã xóa (có trong mã Google Apps Script, dòng DEL_KEY):")||"").trim(); if(!key) return; }
+    msg(`<div class="msg">Đang xóa ${esc(label)}…</div>`);
+    try{ const r=await (await fetch(STAT_URL+"?"+new URLSearchParams({op:"del",key,...o}),{cache:"no-store"})).text();
+      if(r==="ok"){ try{ localStorage.setItem("tdt_delkey",key); }catch{} draw(); }
+      else if(r==="sai mã"){ try{ localStorage.removeItem("tdt_delkey"); }catch{} msg(`<div class="msg err">Mã xóa không đúng.</div>`); }
+      else msg(`<div class="msg err">Chưa xóa được: mã Google Apps Script chưa được cập nhật bản có chức năng xóa.</div>`);
+    }catch{ msg(`<div class="msg err">Không kết nối được Google Apps Script.</div>`); } }
   draw();
 }
 
